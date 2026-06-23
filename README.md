@@ -35,12 +35,12 @@ src/
 ├── components/ui/       # shadcn/ui auto-generated — DO NOT MOVE
 ├── lib/
 │   ├── utils.ts         # shadcn cn() helper — DO NOT MOVE
-│   └── query-client.ts  # TanStack Query client instance
-├── hooks/               # shadcn hooks placeholder — DO NOT MOVE
-├── services/            # HTTP and AI service clients
+│   ├── query-client.ts  # TanStack Query client instance
 │   ├── http.ts          # ky instance (base URL, timeout, retry)
-│   ├── ai.ts            # Vercel AI SDK OpenAI client
-│   └── index.ts         # Barrel
+│   └── ai.ts            # Vercel AI SDK OpenAI client
+├── hooks/               # shadcn hooks placeholder — DO NOT MOVE
+├── services/            # API request functions and hooks
+│   └── index.ts         # Barrel — e.g. getUsers, useUsers
 ├── styles/              # Global CSS
 │   ├── variables.css    # CSS custom properties (light/dark tokens)
 │   ├── base.css         # Reset, typography, layout
@@ -129,24 +129,24 @@ They land in `src/components/ui/` automatically.
 
 ## Services
 
-HTTP requests and AI calls live in `src/services/`.
+`src/services/` holds API request functions and query hooks — one file per resource.
 
 ```ts
-import { http } from "@services/http";
+// src/services/users.ts
+import { http } from "@lib/http";
 
-const data = await http.get("users").json();
+export const getUsers = () => http.get("users").json();
+
+export function useUsers() {
+  return useQuery({ queryKey: ["users"], queryFn: getUsers });
+}
 ```
 
-Set `VITE_API_URL` in `.env` to override the default `/api` prefix.
+`src/lib/` holds singletons and config shared across the app:
 
-```ts
-import { openai } from "@services/ai";
-import { generateText } from "ai";
-
-const { text } = await generateText({ model: openai("gpt-4o-mini"), prompt: "..." });
-```
-
-Set `VITE_OPENAI_API_KEY` in `.env`.
+- `lib/http.ts` — ky instance. Set `VITE_API_URL` to override the `/api` prefix.
+- `lib/ai.ts` — Vercel AI SDK OpenAI client. Set `VITE_OPENAI_API_KEY`.
+- `lib/query-client.ts` — TanStack Query client.
 
 ---
 
