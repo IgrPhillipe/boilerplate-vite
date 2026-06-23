@@ -1,6 +1,6 @@
 # boilerplate-vite
 
-Vite 8 · React 19 · TanStack Router · TypeScript 6 · Tailwind CSS 4 · shadcn/ui · Zod
+Vite 8 · React 19 · TanStack Router · TypeScript 6 · Tailwind CSS 4 · shadcn/ui · Zod · TanStack Query 5 · Zustand · React Hook Form · ky · Vercel AI SDK
 
 ## Getting started
 
@@ -19,8 +19,9 @@ pnpm lint       # biome + eslint
 src/
 ├── features/
 │   ├── shared/          # Cross-cutting utilities (used by ≥2 features)
-│   │   ├── hooks/       # e.g. useLocalStorage.ts
+│   │   ├── hooks/       # e.g. useLocalStorage.ts, useZodForm.ts
 │   │   ├── schemas/     # Global Zod schemas (e.g. paginationSchema)
+│   │   ├── store/       # Global Zustand stores (e.g. useAppStore)
 │   │   ├── types/       # Global TypeScript interfaces (e.g. ApiResponse<T>)
 │   │   └── index.ts     # Barrel — import shared things from "@/features/shared"
 │   └── [feature]/       # One directory per domain/feature
@@ -32,8 +33,18 @@ src/
 │       └── index.ts     # Barrel — public API of this feature
 │
 ├── components/ui/       # shadcn/ui auto-generated — DO NOT MOVE
-├── lib/utils.ts         # shadcn cn() helper — DO NOT MOVE
+├── lib/
+│   ├── utils.ts         # shadcn cn() helper — DO NOT MOVE
+│   └── query-client.ts  # TanStack Query client instance
 ├── hooks/               # shadcn hooks placeholder — DO NOT MOVE
+├── services/            # HTTP and AI service clients
+│   ├── http.ts          # ky instance (base URL, timeout, retry)
+│   ├── ai.ts            # Vercel AI SDK OpenAI client
+│   └── index.ts         # Barrel
+├── styles/              # Global CSS
+│   ├── variables.css    # CSS custom properties (light/dark tokens)
+│   ├── base.css         # Reset, typography, layout
+│   └── index.css        # Entry: Tailwind + imports
 │
 └── routes/              # TanStack Router file-based routing — DO NOT MOVE
     ├── __root.tsx        # Root layout
@@ -48,6 +59,14 @@ src/
 | `src/components/ui/` | shadcn CLI writes here; `components.json` hardcodes the alias `@/components/ui`. |
 | `src/lib/utils.ts` | shadcn components import `cn` from `@/lib/utils`. |
 | `src/hooks/` | shadcn CLI writes hooks here. |
+
+### Path aliases
+
+| Alias | Resolves to |
+|-------|-------------|
+| `@/*` | `src/*` |
+| `@styles/*` | `src/styles/*` |
+| `@services/*` | `src/services/*` |
 
 ---
 
@@ -108,9 +127,82 @@ They land in `src/components/ui/` automatically.
 
 ---
 
+## Services
+
+HTTP requests and AI calls live in `src/services/`.
+
+```ts
+import { http } from "@services/http";
+
+const data = await http.get("users").json();
+```
+
+Set `VITE_API_URL` in `.env` to override the default `/api` prefix.
+
+```ts
+import { openai } from "@services/ai";
+import { generateText } from "ai";
+
+const { text } = await generateText({ model: openai("gpt-4o-mini"), prompt: "..." });
+```
+
+Set `VITE_OPENAI_API_KEY` in `.env`.
+
+---
+
+## Data fetching — TanStack Query 5
+
+`QueryClientProvider` wraps the app in `src/main.tsx`. The client instance lives at `src/lib/query-client.ts`.
+
+```ts
+import { useQuery } from "@tanstack/react-query";
+import { http } from "@/services/http";
+
+function useUsers() {
+  return useQuery({
+    queryKey: ["users"],
+    queryFn: () => http.get("users").json(),
+  });
+}
+```
+
+---
+
+## State management — Zustand
+
+Global stores go in `src/features/shared/store/`. The `useAppStore` example is the reference pattern.
+
+```ts
+import { useAppStore } from "@/features/shared";
+
+const theme = useAppStore((s) => s.theme);
+```
+
+Feature-local stores can live in `src/features/[name]/store/`.
+
+---
+
+## Forms — React Hook Form + Zod
+
+Use the `useZodForm` helper from `@/features/shared`:
+
+```ts
+import { useZodForm } from "@/features/shared";
+import { z } from "zod";
+
+const schema = z.object({ email: z.string().email() });
+
+function LoginForm() {
+  const { register, handleSubmit, formState: { errors } } = useZodForm(schema);
+  // ...
+}
+```
+
+---
+
 ## Tech notes
 
 - **React Compiler** is enabled via `babel-plugin-react-compiler`. It auto-memoises — avoid manual `useMemo`/`useCallback` unless profiling shows a need.
 - **TanStack Router** uses `autoCodeSplitting: true` — each route is lazy-loaded automatically.
-- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/index.css`.
+- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/styles/variables.css`.
 - **Biome** handles formatting + fast linting; ESLint adds React-specific rules on top.
