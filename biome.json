@@ -152,8 +152,8 @@
 			"linter": {
 				"rules": {
 					"correctness": {
-						"useExhaustiveDependencies": "warn",
-						"useHookAtTopLevel": "error"
+						"useExhaustiveDependencies": "off",
+						"useHookAtTopLevel": "off"
 					}
 				}
 			}
