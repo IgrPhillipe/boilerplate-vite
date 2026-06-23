@@ -24,7 +24,13 @@
 		"paths": {
 			"@/*": ["./src/*"],
 			"@styles/*": ["./src/styles/*"],
-			"@services/*": ["./src/services/*"]
+			"@services/*": ["./src/services/*"],
+			"@lib/*": ["./src/lib/*"],
+			"@hooks/*": ["./src/hooks/*"],
+			"@components/*": ["./src/components/*"],
+			"@features/*": ["./src/features/*"],
+			"@routes/*": ["./src/routes/*"],
+			"@assets/*": ["./src/assets/*"]
 		}
 	},
 	"include": ["src"]
