@@ -8,7 +8,7 @@ export default defineConfig({
 		globals: true,
 		setupFiles: ["./vitest.setup.ts"],
 		include: ["src/tests/**/*.{test,spec}.{ts,tsx}"],
-		exclude: ["node_modules", "e2e"],
+		exclude: ["node_modules", "src/tests/e2e"],
 		coverage: {
 			provider: "v8",
 			include: ["src/**/*.{ts,tsx}"],
