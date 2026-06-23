@@ -8,7 +8,8 @@ describe("cn", () => {
 	});
 
 	it("handles conditional classes", () => {
-		expect(cn("base", false && "skip", "include")).toBe("base include");
+		const isActive = false;
+		expect(cn("base", isActive && "skip", "include")).toBe("base include");
 	});
 
 	it("resolves tailwind conflicts - last wins", () => {

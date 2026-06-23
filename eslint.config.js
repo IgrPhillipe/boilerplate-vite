@@ -4,7 +4,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-	globalIgnores(["dist"]),
+	globalIgnores(["dist", "src/routeTree.gen.ts"]),
 	{
 		files: ["**/*.{ts,tsx}"],
 		languageOptions: {
