@@ -231,6 +231,32 @@ features/fleet/components/VehicleStatusBadge/
 
 ---
 
+## Tests
+
+All test files live in `src/tests/`, mirroring the source tree structure.
+
+```
+src/tests/
+├── lib/
+│   └── utils.test.ts
+└── features/
+    └── shared/
+        └── hooks/
+            └── useLocalStorage.test.ts
+```
+
+| Rule | Detail |
+|------|--------|
+| Location | `src/tests/<mirrors-src-path>/` |
+| File naming | `<name>.test.ts` — unit/integration |
+| File naming | `<name>.spec.ts` — behavior/contract specs |
+| Imports | always via aliases (`@lib/utils`, `@features/shared`) — never relative |
+| Runner | Vitest (`pnpm test`) |
+
+No test files alongside source files — keep `src/` clean.
+
+---
+
 ## Barrel Exports
 
 Features expose only via `index.ts`. Never import internals directly.

@@ -1,7 +1,6 @@
+import { useLocalStorage } from "@features/shared";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-
-import { useLocalStorage } from "./useLocalStorage";
 
 describe("useLocalStorage", () => {
 	afterEach(() => {
