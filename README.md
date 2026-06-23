@@ -22,6 +22,8 @@ Copy `.env.example` to `.env` and set:
 | `VITE_API_URL` | No (default: `/api`) | API base URL |
 | `VITE_OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
 
+Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](src/docs/architecture.md#config).
+
 ---
 
 ## Docs

@@ -15,10 +15,12 @@ Overview of the architectural decisions defined for this boilerplate.
 │          services/              │  API: HTTP requests + query/mutation hooks
 ├─────────────────────────────────┤
 │            lib/                 │  Singletons: http, queryClient, ai, utils
+├─────────────────────────────────┤
+│           config/               │  Validated env vars (Zod) — single source of truth
 └─────────────────────────────────┘
 ```
 
-**Dependency flow:** routes → features → services → lib  
+**Dependency flow:** routes → features → services → lib → config  
 Upper layers import lower layers. Never the reverse.
 
 ---
@@ -173,11 +175,34 @@ Domain types live in `services/<entity>.ts` or `features/<feature>/schemas/`.
 
 ---
 
+## Config
+
+Environment variables are validated once at startup in `src/config/config.ts` with Zod.  
+Parsed values are exported as named constants via the `@config` barrel — never read `import.meta.env` elsewhere.
+
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+```
+
+| Constant | Env var | Required | Default |
+|----------|---------|----------|---------|
+| `API_URL` | `VITE_API_URL` | No | `/api` |
+| `OPENAI_API_KEY` | `VITE_OPENAI_API_KEY` | If using AI | — |
+
+`Env` is the parsed output type (`z.output<typeof envSchema>`).  
+`src/vite-env.d.ts` augments `ImportMetaEnv` for IDE autocomplete when editing the schema.  
+Invalid values throw at module load with a descriptive error.  
+Add new variables to the Zod schema, `vite-env.d.ts`, and export a constant in `config.ts`.
+
+---
+
 ## Environment Variables
+
+Copy `.env.example` to `.env` and set values as needed.
 
 | Variable | Required | Usage |
 |----------|----------|-------|
 | `VITE_API_URL` | No (default: `/api`) | `http` client base URL |
 | `VITE_OPENAI_API_KEY` | If using AI | OpenAI client |
 
-Always via `import.meta.env.VITE_*`. Never access `process.env` on the frontend.
+Always consume via `@config` — never `import.meta.env` or `process.env` on the frontend.

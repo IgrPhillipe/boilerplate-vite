@@ -1,5 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
+import { OPENAI_API_KEY } from "@config";
 
 export const openai = createOpenAI({
-	apiKey: import.meta.env.VITE_OPENAI_API_KEY,
+	apiKey: OPENAI_API_KEY,
 });

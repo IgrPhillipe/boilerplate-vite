@@ -21,6 +21,7 @@ src/
 │       ├── schemas/        # Zod validation
 │       ├── components/     # components exclusive to this feature
 │       └── index.ts        # barrel — only public interface of the feature
+├── config/                 # validated env vars (config.ts)
 ├── lib/                    # http.ts, query-client.ts, ai.ts, utils.ts
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
 ├── services/               # API hooks + requests (cross-feature)
@@ -38,6 +39,8 @@ Always use aliases — never relative paths between distinct modules.
 | `@/*` | `src/*` |
 | `@components/*` | `src/components/*` |
 | `@features/*` | `src/features/*` |
+| `@config` | `src/config/` |
+| `@config/*` | `src/config/*` |
 | `@lib/*` | `src/lib/*` |
 | `@routes/*` | `src/routes/*` |
 | `@services/*` | `src/services/*` |
@@ -166,7 +169,7 @@ const data = await http.get("vehicles").json<Vehicle[]>()
 import ky from "ky"
 ```
 
-Default config: prefix from `VITE_API_URL`, 30s timeout, auto-retry on GET.
+Default config: prefix from `API_URL` (`@config`), 30s timeout, auto-retry on GET.
 
 ---
 
@@ -273,12 +276,18 @@ import { VehicleCard } from "@features/fleet"
 
 ## Environment Variables
 
-Always via `import.meta.env.VITE_*`.
+Validated in `src/config/config.ts` with Zod. Import via `@config` barrel — never `import.meta.env` directly.
 
-| Variable | Usage |
-|----------|-------|
-| `VITE_API_URL` | API base URL |
-| `VITE_OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+```
+
+| Constant | Env var | Usage |
+|----------|---------|-------|
+| `API_URL` | `VITE_API_URL` | API base URL (default: `/api`) |
+| `OPENAI_API_KEY` | `VITE_OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+
+To add a variable: extend the Zod schema in `config.ts`, augment `ImportMetaEnv` in `vite-env.d.ts`, export a `UPPER_SNAKE_CASE` constant, document it in `.env.example`.
 
 ---
 

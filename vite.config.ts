@@ -19,6 +19,7 @@ export default defineConfig({
 			"@": resolve(__dirname, "src"),
 			"@styles": resolve(__dirname, "src/styles"),
 			"@services": resolve(__dirname, "src/services"),
+			"@config": resolve(__dirname, "src/config"),
 			"@lib": resolve(__dirname, "src/lib"),
 			"@hooks": resolve(__dirname, "src/hooks"),
 			"@components": resolve(__dirname, "src/components"),

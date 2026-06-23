@@ -25,6 +25,8 @@
 			"@/*": ["./src/*"],
 			"@styles/*": ["./src/styles/*"],
 			"@services/*": ["./src/services/*"],
+			"@config": ["./src/config"],
+			"@config/*": ["./src/config/*"],
 			"@lib/*": ["./src/lib/*"],
 			"@hooks/*": ["./src/hooks/*"],
 			"@components/*": ["./src/components/*"],
