@@ -1,81 +1,81 @@
-# Arquitetura
+# Architecture
 
-Visão geral das decisões arquiteturais definidas para este boilerplate.
+Overview of the architectural decisions defined for this boilerplate.
 
 ---
 
-## Camadas
+## Layers
 
 ```
 ┌─────────────────────────────────┐
-│           routes/               │  Roteamento (TanStack Router, file-based)
+│           routes/               │  Routing (TanStack Router, file-based)
 ├─────────────────────────────────┤
-│      features/<feature>/        │  Domínios: pages + components + schemas + hooks locais
+│      features/<feature>/        │  Domains: pages + components + schemas + local hooks
 ├─────────────────────────────────┤
-│          services/              │  API: requests HTTP + query/mutation hooks
+│          services/              │  API: HTTP requests + query/mutation hooks
 ├─────────────────────────────────┤
 │            lib/                 │  Singletons: http, queryClient, ai, utils
 └─────────────────────────────────┘
 ```
 
-**Fluxo de dependência:** routes → features → services → lib  
-Camadas superiores importam inferiores. Nunca o contrário.
+**Dependency flow:** routes → features → services → lib  
+Upper layers import lower layers. Never the reverse.
 
 ---
 
-## Roteamento
+## Routing
 
-- **TanStack Router** com file-based routing em `src/routes/`
-- Cada arquivo exporta `Route = createFileRoute(...)`
-- `routeTree.gen.ts` é gerado automaticamente — nunca editar manualmente
-- `__root.tsx` é o layout raiz (providers, outlets globais)
-- Nomes de arquivo: kebab-case (`/minha-pagina.tsx`)
+- **TanStack Router** with file-based routing in `src/routes/`
+- Each file exports `Route = createFileRoute(...)`
+- `routeTree.gen.ts` is auto-generated — never edit manually
+- `__root.tsx` is the root layout (global providers, outlets)
+- File names: kebab-case (`/my-page.tsx`)
 
 ```
 routes/
-├── __root.tsx       # layout raiz com <Outlet />
-└── index.tsx        # rota "/"
+├── __root.tsx       # root layout with <Outlet />
+└── index.tsx        # route "/"
 ```
 
 ---
 
 ## Features
 
-Organização por domínio. Cada feature é autossuficiente e expõe apenas via `index.ts`.
+Domain-driven organization. Each feature is self-contained and exposes only via `index.ts`.
 
 ```
 features/
-├── shared/          # utilitários cross-feature (não é um domínio de negócio)
+├── shared/          # cross-feature utilities (not a business domain)
 │   ├── hooks/       # useZodForm, useLocalStorage
-│   ├── schemas/     # schemas compartilhados (ex: paginationSchema)
+│   ├── schemas/     # shared schemas (e.g. paginationSchema)
 │   ├── store/       # Zustand (useAppStore)
 │   ├── types/       # ApiResponse<T>, PaginatedData<T>
 │   └── index.ts
 └── <feature>/
-    ├── pages/       # componentes de página (barrel export)
-    ├── components/  # componentes exclusivos da feature
-    ├── schemas/     # validação Zod da feature
-    └── index.ts     # única interface pública
+    ├── pages/       # page components (barrel export)
+    ├── components/  # components exclusive to this feature
+    ├── schemas/     # feature Zod schemas
+    └── index.ts     # only public interface
 ```
 
-Regras:
-- Imports entre features sempre via barrel: `@features/fleet` ✅, `@features/fleet/components/Card` ❌
-- `features/shared` não contém lógica de negócio — só utilitários reutilizáveis
+Rules:
+- Imports between features always via barrel: `@features/fleet` ✅, `@features/fleet/components/Card` ❌
+- `features/shared` contains no business logic — only reusable utilities
 
 ---
 
 ## Services
 
-Camada de acesso à API. Separa requests HTTP dos hooks React.
+API access layer. Separates HTTP requests from React hooks.
 
 ```
 services/
-├── index.ts              # re-exporta tudo
-├── <entidade>.ts         # requests + hooks de uma entidade
-└── query-keys.ts         # factories de query keys
+├── index.ts              # re-exports everything
+├── <entity>.ts           # requests + hooks for one entity
+└── query-keys.ts         # query key factories
 ```
 
-Estrutura de um arquivo de serviço:
+Structure of a service file:
 
 ```typescript
 // services/vehicles.ts
@@ -87,14 +87,14 @@ export const vehicleKeys = {
   detail: (id: number) => [...vehicleKeys.all(), "detail", id] as const,
 }
 
-// 2. Requests HTTP (funções puras, sem React)
+// 2. HTTP requests (pure functions, no React)
 export const getVehicles = async (params: GetVehiclesParams) =>
   http.get("vehicles", { searchParams: params }).json<ApiResponse<PaginatedData<Vehicle>>>()
 
 export const createVehicle = async (data: VehicleFormData) =>
   http.post("vehicles", { json: data }).json<ApiResponse<Vehicle>>()
 
-// 3. Hooks React Query
+// 3. React Query hooks
 export const useGetVehicles = (params: GetVehiclesParams) =>
   useQuery({ queryKey: vehicleKeys.list(params), queryFn: () => getVehicles(params) })
 
@@ -107,35 +107,35 @@ export const useCreateVehicle = () =>
 
 ---
 
-## Estado
+## State
 
-| Tipo | Ferramenta | Onde vive |
-|------|-----------|-----------|
-| Servidor / cache | TanStack Query | `services/` |
+| Type | Tool | Location |
+|------|------|----------|
+| Server / cache | TanStack Query | `services/` |
 | Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
-| Local de componente | `useState` | inline |
-| Local persistido | `useLocalStorage` | `features/shared/hooks/` |
+| Local component | `useState` | inline |
+| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
 
-Zustand: um único store global (`useAppStore`). Adicionar slices ao mesmo store — não criar múltiplos stores.
+Zustand: single global store (`useAppStore`). Add slices to the same store — do not create multiple stores.
 
 ---
 
 ## Lib (Singletons)
 
-| Arquivo | Exporta | Uso |
-|---------|---------|-----|
-| `lib/http.ts` | `http` (ky) | cliente HTTP — único ponto de configuração |
-| `lib/query-client.ts` | `queryClient` | instância TanStack Query (`staleTime: 60s`, `retry: 1`) |
-| `lib/ai.ts` | `openai` | cliente OpenAI via Vercel AI SDK |
-| `lib/utils.ts` | `cn` | merge de classes Tailwind (clsx + twMerge) |
+| File | Exports | Usage |
+|------|---------|-------|
+| `lib/http.ts` | `http` (ky) | HTTP client — single configuration point |
+| `lib/query-client.ts` | `queryClient` | TanStack Query instance (`staleTime: 60s`, `retry: 1`) |
+| `lib/ai.ts` | `openai` | OpenAI client via Vercel AI SDK |
+| `lib/utils.ts` | `cn` | Tailwind class merge (clsx + twMerge) |
 
-Nunca instanciar ky, QueryClient ou OpenAI fora de `lib/`.
+Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
 
 ---
 
 ## Providers (main.tsx)
 
-Ordem de wrapping definida em `main.tsx`:
+Wrapping order defined in `main.tsx`:
 
 ```tsx
 <StrictMode>
@@ -145,13 +145,13 @@ Ordem de wrapping definida em `main.tsx`:
 </StrictMode>
 ```
 
-Adicionar novos providers aqui, na ordem correta (mais globais primeiro).
+Add new providers here, in the correct order (most global first).
 
 ---
 
-## Tipos Compartilhados
+## Shared Types
 
-Definidos em `features/shared/types/index.ts`:
+Defined in `features/shared/types/index.ts`:
 
 ```typescript
 interface ApiResponse<T> {
@@ -168,16 +168,16 @@ interface PaginatedData<T> {
 }
 ```
 
-Usar `ApiResponse<PaginatedData<T>>` para endpoints paginados.  
-Types de domínio ficam em `services/<entidade>.ts` ou `features/<feature>/schemas/`.
+Use `ApiResponse<PaginatedData<T>>` for paginated endpoints.  
+Domain types live in `services/<entity>.ts` or `features/<feature>/schemas/`.
 
 ---
 
-## Variáveis de Ambiente
+## Environment Variables
 
-| Variável | Obrigatória | Uso |
-|----------|-------------|-----|
-| `VITE_API_URL` | Não (default: `/api`) | Base URL do `http` client |
-| `VITE_OPENAI_API_KEY` | Sim (se usar AI) | Cliente OpenAI |
+| Variable | Required | Usage |
+|----------|----------|-------|
+| `VITE_API_URL` | No (default: `/api`) | `http` client base URL |
+| `VITE_OPENAI_API_KEY` | If using AI | OpenAI client |
 
-Sempre via `import.meta.env.VITE_*`. Não acessar `process.env` no frontend.
+Always via `import.meta.env.VITE_*`. Never access `process.env` on the frontend.
