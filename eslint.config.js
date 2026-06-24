@@ -18,10 +18,14 @@ export default defineConfig([
 			reactHooks.configs.flat["recommended-latest"],
 			reactRefresh.configs.vite,
 		],
+		rules: {
+			"func-style": ["error", "expression", { allowArrowFunctions: true }],
+		},
 	},
 	{
-		files: ["src/components/ui/**/*.{ts,tsx}"],
+		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: {
+			"func-style": "off",
 			"react-refresh/only-export-components": "off",
 		},
 	},

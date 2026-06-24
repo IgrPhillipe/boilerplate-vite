@@ -103,7 +103,8 @@ Always use aliases — never relative paths between distinct modules.
 
 ## Functions and Arrow Functions
 
-**Always `const` + arrow function.** Never `function` declarations.
+- Arrow functions only — no `function` declarations
+  (exceptions: shadcn/ui primitives in `src/components/ui/`; `cn` in `src/lib/utils.ts`)
 
 ```typescript
 // ❌

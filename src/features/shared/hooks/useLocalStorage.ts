@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-export function useLocalStorage<T>(
+export const useLocalStorage = <T>(
 	key: string,
 	initialValue: T,
-): [T, (value: T | ((prev: T) => T)) => void] {
+): [T, (value: T | ((prev: T) => T)) => void] => {
 	const [storedValue, setStoredValue] = useState<T>(() => {
 		try {
 			const item = window.localStorage.getItem(key);
@@ -22,4 +22,4 @@ export function useLocalStorage<T>(
 	}, [key, storedValue]);
 
 	return [storedValue, setStoredValue];
-}
+};

@@ -5,7 +5,7 @@ import heroImg from "@/assets/hero.png";
 import reactLogo from "@/assets/react.svg";
 import viteLogo from "@/assets/vite.svg";
 
-export function HomePage() {
+export const HomePage = () => {
 	const [count, setCount] = useState(0);
 
 	return (
@@ -127,4 +127,4 @@ export function HomePage() {
 			<section id="spacer"></section>
 		</>
 	);
-}
+};
