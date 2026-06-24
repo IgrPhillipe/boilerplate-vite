@@ -11,6 +11,7 @@ export default defineConfig({
 		exclude: ["node_modules"],
 		coverage: {
 			provider: "v8",
+			reportsDirectory: "test-artifacts/coverage",
 			include: ["src/**/*.{ts,tsx}"],
 			exclude: [
 				"src/routeTree.gen.ts",

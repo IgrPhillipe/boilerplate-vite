@@ -7,7 +7,8 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	workers: process.env.CI ? 1 : undefined,
-	reporter: "html",
+	outputDir: "test-artifacts/playwright/results",
+	reporter: [["html", { outputFolder: "test-artifacts/playwright/report" }]],
 	use: {
 		baseURL: "http://localhost:5173",
 		trace: "on-first-retry",
