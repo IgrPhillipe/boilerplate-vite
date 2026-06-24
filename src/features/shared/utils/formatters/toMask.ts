@@ -6,44 +6,44 @@ import { toBRL, toPercentage } from "./index";
 
 export type MaskType = "letters" | "numbers" | "both";
 export type MaskFormatterOptions = {
-  event?: ChangeEvent<HTMLInputElement>;
-  maskType?: MaskType;
-  intlOptions?: Intl.NumberFormatOptions;
+	event?: ChangeEvent<HTMLInputElement>;
+	maskType?: MaskType;
+	intlOptions?: Intl.NumberFormatOptions;
 };
 
 export type MaskFormatter = (
-  value: string,
-  options: MaskFormatterOptions,
+	value: string,
+	options: MaskFormatterOptions,
 ) => string;
 
 const MASK_REGEX = {
-  letters: /[^a-zA-Z]+/g,
-  numbers: /\D+/g,
-  both: /[^a-zA-Z0-9]+/g,
+	letters: /[^a-zA-Z]+/g,
+	numbers: /\D+/g,
+	both: /[^a-zA-Z0-9]+/g,
 };
 
 const applyMask = (
-  value: string | number,
-  mask: string,
-  maskType: MaskType = "numbers",
+	value: string | number,
+	mask: string,
+	maskType: MaskType = "numbers",
 ): string => {
-  if (!value) return "";
+	if (!value) return "";
 
-  const regex = MASK_REGEX[maskType];
-  const unmaskedValue = String(value).replace(regex, "");
+	const regex = MASK_REGEX[maskType];
+	const unmaskedValue = String(value).replace(regex, "");
 
-  let formattedValue = "";
-  let position = 0;
+	let formattedValue = "";
+	let position = 0;
 
-  for (let i = 0; i < mask.length; i++) {
-    if (mask[i] === "*" && unmaskedValue[position] !== undefined) {
-      formattedValue += unmaskedValue[position++];
-    } else if (unmaskedValue[position] !== undefined) {
-      formattedValue += mask[i];
-    }
-  }
+	for (let i = 0; i < mask.length; i++) {
+		if (mask[i] === "*" && unmaskedValue[position] !== undefined) {
+			formattedValue += unmaskedValue[position++];
+		} else if (unmaskedValue[position] !== undefined) {
+			formattedValue += mask[i];
+		}
+	}
 
-  return formattedValue;
+	return formattedValue;
 };
 
 const maskCPF = "***.***.***-**";
@@ -55,63 +55,63 @@ const maskPhone11 = "(**) *****-****";
 const maskUUID = "********-****-****-****-************";
 
 export const formatCPF: MaskFormatter = (value, options) =>
-  applyMask(value, maskCPF, options?.maskType);
+	applyMask(value, maskCPF, options?.maskType);
 
 export const formatCNPJ: MaskFormatter = (value, options) =>
-  applyMask(value, maskCNPJ, options?.maskType);
+	applyMask(value, maskCNPJ, options?.maskType);
 
 export const formatCEP: MaskFormatter = (value, options) =>
-  applyMask(value, maskCEP, options?.maskType);
+	applyMask(value, maskCEP, options?.maskType);
 
 export const formatPhone: MaskFormatter = (value) => {
-  const digits = value.replace(/\D/g, "").slice(0, 11);
+	const digits = value.replace(/\D/g, "").slice(0, 11);
 
-  if (digits.length <= 10) {
-    return applyMask(digits, maskPhone10, "numbers");
-  }
-  return applyMask(digits, maskPhone11, "numbers");
+	if (digits.length <= 10) {
+		return applyMask(digits, maskPhone10, "numbers");
+	}
+	return applyMask(digits, maskPhone11, "numbers");
 };
 
 export const formatCNJ: MaskFormatter = (value) => {
-  const digits = value.replace(/\D/g, "").slice(0, 20);
-  return applyMask(digits, maskCNJ, "numbers");
+	const digits = value.replace(/\D/g, "").slice(0, 20);
+	return applyMask(digits, maskCNJ, "numbers");
 };
 
 export const formatBRL: MaskFormatter = (value, { intlOptions }) => {
-  const numeric = parseCents(value);
+	const numeric = parseCents(value);
 
-  if (isNaN(numeric)) return "";
+	if (isNaN(numeric)) return "";
 
-  return toBRL(numeric, intlOptions);
+	return toBRL(numeric, intlOptions);
 };
 
 export const formatPercentage: MaskFormatter = (
-  value,
-  { event, intlOptions },
+	value,
+	{ event, intlOptions },
 ) => {
-  const isDeleting =
-    (event?.nativeEvent as InputEvent)?.inputType === "deleteContentBackward";
+	const isDeleting =
+		(event?.nativeEvent as InputEvent)?.inputType === "deleteContentBackward";
 
-  if (!value || (isDeleting && value.length === 1)) {
-    return "";
-  }
+	if (!value || (isDeleting && value.length === 1)) {
+		return "";
+	}
 
-  const parsedValue =
-    parseNumber(isDeleting ? value.slice(0, -1) : value) / 100;
+	const parsedValue =
+		parseNumber(isDeleting ? value.slice(0, -1) : value) / 100;
 
-  return toPercentage(parsedValue, intlOptions);
+	return toPercentage(parsedValue, intlOptions);
 };
 
 export const formatUUID: MaskFormatter = (value) =>
-  applyMask(value, maskUUID, "both");
+	applyMask(value, maskUUID, "both");
 
 export const toMask = {
-  cpf: formatCPF,
-  cnpj: formatCNPJ,
-  cep: formatCEP,
-  brl: formatBRL,
-  percentage: formatPercentage,
-  phone: formatPhone,
-  cnj: formatCNJ,
-  uuid: formatUUID,
+	cpf: formatCPF,
+	cnpj: formatCNPJ,
+	cep: formatCEP,
+	brl: formatBRL,
+	percentage: formatPercentage,
+	phone: formatPhone,
+	cnj: formatCNJ,
+	uuid: formatUUID,
 };
