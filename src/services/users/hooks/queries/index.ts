@@ -1,2 +1,2 @@
-export * from "./useGetUser"
-export * from "./useGetUsers"
+export * from "./useGetUser";
+export * from "./useGetUsers";
