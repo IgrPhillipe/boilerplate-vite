@@ -26,6 +26,7 @@ export default defineConfig({
 			"@features": resolve(__dirname, "src/features"),
 			"@routes": resolve(__dirname, "src/routes"),
 			"@assets": resolve(__dirname, "src/assets"),
+			"@providers": resolve(__dirname, "src/providers"),
 		},
 	},
 });

@@ -22,7 +22,7 @@ Copy `.env.example` to `.env` and set:
 | `VITE_API_URL` | No (default: `/api`) | API base URL |
 | `VITE_OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
 
-Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](src/docs/architecture.md#config).
+Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](docs/architecture.md).
 
 ---
 
@@ -30,8 +30,29 @@ Env vars are validated at startup via `src/config/config.ts` — see [architectu
 
 | File | Contents |
 |------|----------|
-| [`src/docs/architecture.md`](src/docs/architecture.md) | Layer diagram, data flow, provider order, singletons |
-| [`src/docs/conventions.md`](src/docs/conventions.md) | Naming, file structure, component/hook/service patterns |
+| [`docs/architecture.md`](docs/architecture.md) | Layer diagram, data flow, provider order, singletons |
+| [`docs/conventions.md`](docs/conventions.md) | Naming, file structure, component/hook/service patterns |
+
+**Layout:** `src/features/` (domains) · `src/services/` (API) · `src/routes/` (TanStack Router) · `src/providers/` (`<Providers>` in `main.tsx`) · `src/tests/` (unit + e2e)
+
+---
+
+## Project structure
+
+```
+src/
+  routes/           TanStack Router file-based routing
+  providers/        Global React providers
+  features/         Domain-driven feature modules
+  services/         Client API layer (per entity)
+  lib/              Singletons (http, queryClient, ai, utils)
+  config/           Validated env vars
+  components/ui/    shadcn/ui components
+  styles/           Global CSS
+  tests/
+    unit/           Vitest unit tests
+    e2e/            Playwright end-to-end tests
+```
 
 ---
 

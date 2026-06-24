@@ -1,0 +1,250 @@
+# Conventions
+
+Patterns to ensure consistency across contributors.
+
+Stack: React 19 + Vite + TanStack Router + TanStack Query + Zustand + Zod + react-hook-form + ky + Tailwind CSS 4 + shadcn/ui
+
+---
+
+## Folder Structure
+
+```
+src/
+├── assets/
+├── components/
+│   └── ui/                 # shadcn/Radix primitives — kebab-case, no own folder
+│   └── <ComponentName>/    # shared components — PascalCase folder + barrel
+├── config/                 # validated env vars (config.ts)
+├── features/
+│   ├── shared/             # cross-feature utilities (hooks, schemas, store, types)
+│   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
+├── lib/                    # http.ts, query-client.ts, ai.ts, utils.ts
+├── providers/              # global React providers composed into <Providers>
+├── routes/                 # TanStack Router file-based routing (kebab-case)
+├── services/               # API requests + hooks, organized per entity
+├── styles/                 # index.css + CSS variables
+└── tests/                  # mirrors src structure (unit/ + e2e/)
+```
+
+Project docs live in `docs/` at the repository root.
+
+---
+
+## Naming
+
+| Context | Pattern | Example |
+|---------|---------|---------|
+| Components / Pages | PascalCase | `FleetListPage`, `DataTable` |
+| Hooks | `use<Action><Entity>` | `useGetUsers`, `useZodForm` |
+| API requests | camelCase verb+noun | `getUsers`, `createUser` |
+| Variables | camelCase | `pageCount`, `isLoading` |
+| Constants | UPPER_SNAKE_CASE | `PAGE_SIZE`, `API_URL` |
+| Schema files | kebab-case + `-schema.ts` | `vehicle-schema.ts` |
+| Service files | kebab-case | `query-keys.ts`, `requests.ts` |
+| UI components | kebab-case (shadcn) | `button.tsx` |
+| Route files | kebab-case | `add.tsx`, `index.tsx` |
+
+---
+
+## Folder Pattern
+
+All components, pages, and hooks use the folder-per-unit pattern — no exceptions:
+
+```
+UnitName/
+  UnitName.tsx   ← implementation
+  index.ts       ← re-exports the named export
+```
+
+| Location | Example |
+|----------|---------|
+| `features/<name>/components/` | `Hero/Hero.tsx` + `Hero/index.ts` |
+| `features/<name>/pages/` | `HomePage/HomePage.tsx` + `HomePage/index.ts` |
+| `features/<name>/hooks/` | `useCounter/useCounter.ts` + `useCounter/index.ts` |
+| `features/shared/hooks/` | `useLocalStorage/useLocalStorage.ts` + `useLocalStorage/index.ts` |
+| `services/<name>/hooks/queries/` | `useGetUser/useGetUser.ts` + `useGetUser/index.ts` |
+| `providers/` | `QueryProvider/QueryProvider.tsx` + `QueryProvider/index.ts` |
+
+---
+
+## Feature Scaffold
+
+Every feature **must** contain all 6 folders. Create empty `index.ts` if unused:
+
+```
+features/<feature>/
+├── pages/
+│   ├── <PageName>/
+│   │   ├── <PageName>.tsx
+│   │   └── index.ts
+│   └── index.ts            ← re-exports all pages
+├── components/
+│   └── <ComponentName>/
+│       ├── <ComponentName>.tsx
+│       └── index.ts
+├── hooks/                  ← local UI/logic hooks only (no API calls)
+│   └── <HookName>/
+│       ├── <HookName>.ts
+│       └── index.ts
+├── schemas/
+│   └── index.ts
+├── types/
+│   └── index.ts
+├── store/
+│   └── index.ts
+└── index.ts                ← barrel — only public interface
+```
+
+Barrel in `features/<name>/index.ts`:
+
+```typescript
+export * from "./components";
+export * from "./pages";
+export * from "./hooks";
+export * from "./schemas";
+export * from "./store";
+export * from "./types";
+```
+
+---
+
+## Path Aliases
+
+Always use aliases — never relative paths between distinct modules.
+
+| Alias | Resolves to |
+|-------|-------------|
+| `@/*` | `src/*` |
+| `@components/*` | `src/components/*` |
+| `@features/*` | `src/features/*` |
+| `@config`, `@config/*` | `src/config` |
+| `@lib/*` | `src/lib/*` |
+| `@services/*` | `src/services/*` |
+| `@providers/*` | `src/providers/*` |
+| `@styles/*` | `src/styles/*` |
+| `@assets/*` | `src/assets/*` |
+| `@routes/*` | `src/routes/*` |
+| `@hooks/*` | `src/hooks/*` (shadcn CLI target) |
+
+---
+
+## Rules
+
+- Never use relative paths — always use `@` aliases
+- Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
+- `services/requests.ts` must be pure functions (no React hooks)
+- Forms: always `useZodForm` — never bare `useForm`
+- Types inferred from Zod schemas: `z.infer<typeof schema>`
+- Arrow functions only — no `function` declarations (exceptions: shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
+- Tests live in `src/tests/` mirroring `src/` (`unit/` for Vitest, `e2e/` for Playwright)
+- Global React providers go in `src/providers/`, each following the folder-per-unit pattern
+- Prefer object params when a function has 2+ arguments
+
+---
+
+## Hooks
+
+### Feature hooks (`features/<feature>/hooks/`)
+
+UI/logic only — no API calls.
+
+### Shared hooks (`features/shared/hooks/`)
+
+Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
+
+### API hooks (`services/<entity>/hooks/`)
+
+| Operation | Folder | Pattern | Example |
+|-----------|--------|---------|---------|
+| Fetch list | `queries/` | `useGet<Entities>` | `useGetUsers` |
+| Fetch by id | `queries/` | `useGet<Entity>` | `useGetUser` |
+| Create | `mutations/` | `useCreate<Entity>` | `useCreateUser` |
+| Update | `mutations/` | `useUpdate<Entity>` | `useUpdateUser` |
+| Delete | `mutations/` | `useDelete<Entity>` | `useDeleteUser` |
+
+---
+
+## Services Hooks Structure
+
+```
+src/services/<name>/hooks/
+  queries/
+    <useHookName>/
+      <useHookName>.ts
+      index.ts
+    index.ts
+  mutations/
+    <useHookName>/
+      <useHookName>.ts
+      index.ts
+    index.ts
+  index.ts
+```
+
+---
+
+## State
+
+| Type | Tool | Location |
+|------|------|----------|
+| Server (cache) | TanStack Query hooks | `services/<entity>/hooks/` |
+| Global client | Zustand `useAppStore` | `features/shared/store/` |
+| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
+| Local simple | `useState` | inline in component |
+| Local persisted | `useLocalStorage` from `@features/shared` | inline or dedicated hook |
+
+---
+
+## HTTP Client
+
+`http` instance exported from `@lib/http` (ky). Never import ky directly.
+
+---
+
+## Tests
+
+```
+src/tests/
+├── unit/
+│   ├── lib/
+│   │   └── utils.test.ts
+│   └── features/
+│       └── shared/
+│           └── hooks/
+│               └── useLocalStorage.test.ts
+└── e2e/
+    └── features/
+        └── home/
+            └── home.e2e.ts
+```
+
+| Rule | Detail |
+|------|--------|
+| Location | `src/tests/<mirrors-src-path>/` |
+| File naming | `<name>.test.ts` or `<name>.spec.ts` |
+| Imports | always via aliases — never relative |
+| Runner | Vitest (`pnpm test`) |
+
+---
+
+## Environment Variables
+
+Validated in `src/config/config.ts` with Zod. Import via `@config` — never `import.meta.env` directly.
+
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+```
+
+| Constant | Env var | Usage |
+|----------|---------|-------|
+| `API_URL` | `VITE_API_URL` | API base URL (default: `/api`) |
+| `OPENAI_API_KEY` | `VITE_OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+
+---
+
+## Framework-specific (Vite)
+
+- **Routing:** TanStack Router in `src/routes/`; `routeTree.gen.ts` is auto-generated — never edit manually
+- **Entry:** `main.tsx` imports `<Providers>` and mounts `<RouterProvider>`
+- **Env vars:** `VITE_*` prefix; augment `ImportMetaEnv` in `src/vite-env.d.ts` when adding new vars
+- **ESLint exceptions:** `func-style` off for `src/components/ui/**` and `src/lib/utils.ts`

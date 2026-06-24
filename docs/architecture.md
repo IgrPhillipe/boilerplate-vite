@@ -1,0 +1,165 @@
+# Architecture
+
+Overview of the architectural decisions for this boilerplate.
+
+---
+
+## Layers
+
+```
+┌─────────────────────────────────┐
+│           routes/               │  Routing (TanStack Router, file-based)
+├─────────────────────────────────┤
+│      features/<feature>/        │  Domains: pages + components + schemas + types + hooks + store
+├─────────────────────────────────┤
+│         components/             │  Shared UI (shadcn/ui in ui/, app components in PascalCase folders)
+├─────────────────────────────────┤
+│          services/              │  API: per-entity requests + query-keys + query/mutation hooks
+├─────────────────────────────────┤
+│          providers/             │  Global React providers — composed in main.tsx
+├─────────────────────────────────┤
+│            lib/                 │  Singletons: http, queryClient, ai, utils
+├─────────────────────────────────┤
+│           config/               │  Validated env vars (Zod)
+├─────────────────────────────────┤
+│     assets/ · styles/           │  Static files · global CSS (Tailwind 4 + CSS variables)
+└─────────────────────────────────┘
+```
+
+**Dependency flow:** routes → features → services → lib → config  
+Upper layers import lower layers. Never the reverse.
+
+Imports use `@` path aliases — see `docs/conventions.md`.
+
+---
+
+## Routing (TanStack Router)
+
+- File-based routing in `src/routes/`
+- Each file exports `Route = createFileRoute(...)`
+- `routeTree.gen.ts` is auto-generated — never edit manually
+- `__root.tsx` renders `<Outlet />` only; global providers live in `main.tsx`
+- File names: kebab-case (`/my-page.tsx`)
+
+```
+routes/
+├── __root.tsx       # root layout — <Outlet /> only
+└── index.tsx        # route "/" — imports pages from @features/<feature>
+```
+
+---
+
+## Features
+
+Domain-driven organization. Each feature is self-contained and exposes only via `index.ts`.
+
+```
+features/
+├── shared/
+│   ├── components/
+│   ├── hooks/       # folder-per-unit (useLocalStorage/, useZodForm/)
+│   ├── schemas/
+│   ├── store/
+│   ├── types/
+│   └── index.ts
+└── <feature>/
+    ├── pages/
+    ├── components/
+    ├── hooks/
+    ├── schemas/
+    ├── store/
+    ├── types/
+    └── index.ts
+```
+
+Rules:
+- All 6 subfolders + `index.ts` are mandatory in every feature scaffold
+- Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
+- `features/shared` contains no business logic — only reusable utilities
+
+---
+
+## Services
+
+API access layer. Separates HTTP requests from React hooks. Each entity gets its own folder.
+
+```
+services/<entity>/
+├── index.ts
+├── requests.ts       # pure HTTP functions (no React)
+├── query-keys.ts     # query key factory
+├── types.ts
+└── hooks/
+    ├── queries/
+    │   └── useGetUsers/
+    └── mutations/
+        └── useCreateUser/
+```
+
+---
+
+## Providers
+
+```
+providers/
+├── index.ts
+├── Providers/
+│   ├── Providers.tsx   # composes all providers
+│   └── index.ts
+└── QueryProvider/
+    ├── QueryProvider.tsx
+    └── index.ts
+```
+
+`main.tsx` imports only `<Providers>` — never individual providers directly.
+
+---
+
+## State
+
+| Type | Tool | Location |
+|------|------|----------|
+| Server / cache | TanStack Query | `services/<entity>/hooks/` |
+| Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
+| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
+| Local component | `useState` | inline |
+| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
+
+---
+
+## Lib (Singletons)
+
+| File | Exports | Usage |
+|------|---------|-------|
+| `lib/http.ts` | `http` (ky) | HTTP client |
+| `lib/query-client.ts` | `queryClient` | TanStack Query instance |
+| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
+| `lib/utils.ts` | `cn` | Tailwind class merge |
+
+Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
+
+---
+
+## Config
+
+Environment variables validated in `src/config/config.ts` with Zod.  
+Exported as named constants via `@config` — never read `import.meta.env` elsewhere.
+
+```typescript
+import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+```
+
+---
+
+## Tests
+
+```
+src/tests/
+├── unit/
+│   ├── lib/
+│   └── features/
+└── e2e/
+    └── features/
+```
+
+No test files alongside source files — `src/tests/` is the single test root.
