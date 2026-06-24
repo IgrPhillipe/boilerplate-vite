@@ -10,9 +10,11 @@ Overview of the architectural decisions defined for this boilerplate.
 ┌─────────────────────────────────┐
 │           routes/               │  Routing (TanStack Router, file-based)
 ├─────────────────────────────────┤
-│      features/<feature>/        │  Domains: pages + components + schemas + local hooks
+│      features/<feature>/        │  Domains: pages + components + schemas + types + hooks + store
 ├─────────────────────────────────┤
-│          services/              │  API: HTTP requests + query/mutation hooks
+│          services/              │  API: HTTP requests + query-keys + query/mutation hooks
+├─────────────────────────────────┤
+│          providers/             │  Global React providers (QueryClient, theme, etc.)
 ├─────────────────────────────────┤
 │            lib/                 │  Singletons: http, queryClient, ai, utils
 ├─────────────────────────────────┤
@@ -47,59 +49,90 @@ Domain-driven organization. Each feature is self-contained and exposes only via 
 
 ```
 features/
-├── shared/          # cross-feature utilities (not a business domain)
-│   ├── hooks/       # useZodForm, useLocalStorage
-│   ├── schemas/     # shared schemas (e.g. paginationSchema)
-│   ├── store/       # Zustand (useAppStore)
-│   ├── types/       # ApiResponse<T>, PaginatedData<T>
+├── shared/          # cross-feature utilities (hooks, schemas, store, types)
+│   ├── hooks/
+│   │   └── useZodForm/
+│   │       ├── useZodForm.ts
+│   │       └── index.ts
+│   ├── schemas/
+│   │   └── index.ts
+│   ├── store/
+│   │   └── index.ts
+│   ├── types/
+│   │   └── index.ts
 │   └── index.ts
-└── <feature>/
-    ├── pages/       # page components (barrel export)
-    ├── components/  # components exclusive to this feature
-    ├── schemas/     # feature Zod schemas
-    └── index.ts     # only public interface
+└── <feature>/       # mandatory scaffold for every feature
+    ├── pages/
+    │   ├── <PageName>/
+    │   │   ├── <PageName>.tsx
+    │   │   └── index.ts
+    │   └── index.ts         # re-exports all pages in this feature
+    ├── components/          # components exclusive to this feature
+    │   └── <ComponentName>/
+    │       ├── <ComponentName>.tsx
+    │       └── index.ts
+    ├── hooks/               # local hooks (UI/logic only — no API calls)
+    │   └── <HookName>/
+    │       ├── <HookName>.ts
+    │       └── index.ts
+    ├── schemas/             # Zod schemas + inferred types
+    │   └── index.ts
+    ├── types/               # domain types not derived from Zod
+    │   └── index.ts
+    ├── store/               # Zustand slice (if feature needs local global state)
+    │   └── index.ts
+    └── index.ts             # barrel — only public interface of the feature
 ```
 
 Rules:
+- **`schemas/`, `types/`, `store/`, `pages/index.ts`** are mandatory in every feature scaffold — add them even if initially empty
 - Imports between features always via barrel: `@features/fleet` ✅, `@features/fleet/components/Card` ❌
 - `features/shared` contains no business logic — only reusable utilities
+- Every named unit (page, component, hook) lives in its own folder with an `index.ts` barrel
 
 ---
 
 ## Services
 
-API access layer. Separates HTTP requests from React hooks.
+API access layer. Separates HTTP requests from React hooks. Each entity gets its own folder.
 
 ```
 services/
-├── index.ts              # re-exports everything
-├── <entity>.ts           # requests + hooks for one entity
-└── query-keys.ts         # query key factories
+├── index.ts                     # re-exports everything
+├── query-keys.ts                # all query key factories
+└── <entity>/
+    ├── index.ts                 # re-exports requests + hooks for this entity
+    ├── <entity>.requests.ts     # pure HTTP functions (no React)
+    └── hooks/
+        ├── mutations/
+        │   └── useCreate<Entity>/
+        │       ├── useCreate<Entity>.ts
+        │       └── index.ts
+        └── queries/
+            └── useGet<Entities>/
+                ├── useGet<Entities>.ts
+                └── index.ts
 ```
 
-Structure of a service file:
+Example — `services/vehicles/`:
 
 ```typescript
-// services/vehicles.ts
-
-// 1. Query keys
-export const vehicleKeys = {
-  all: () => ["vehicles"] as const,
-  list: (params: GetVehiclesParams) => [...vehicleKeys.all(), "list", params] as const,
-  detail: (id: number) => [...vehicleKeys.all(), "detail", id] as const,
-}
-
-// 2. HTTP requests (pure functions, no React)
+// services/vehicles/vehicles.requests.ts
 export const getVehicles = async (params: GetVehiclesParams) =>
   http.get("vehicles", { searchParams: params }).json<ApiResponse<PaginatedData<Vehicle>>>()
 
 export const createVehicle = async (data: VehicleFormData) =>
   http.post("vehicles", { json: data }).json<ApiResponse<Vehicle>>()
+```
 
-// 3. React Query hooks
+```typescript
+// services/vehicles/hooks/queries/useGetVehicles/useGetVehicles.ts
 export const useGetVehicles = (params: GetVehiclesParams) =>
   useQuery({ queryKey: vehicleKeys.list(params), queryFn: () => getVehicles(params) })
+```
 
+```typescript
+// services/vehicles/hooks/mutations/useCreateVehicle/useCreateVehicle.ts
 export const useCreateVehicle = () =>
   useMutation({
     mutationFn: createVehicle,
@@ -109,12 +142,45 @@ export const useCreateVehicle = () =>
 
 ---
 
+## Providers
+
+Global React providers live in `src/providers/`. Each provider is a wrapper component. The `index.ts` barrel composes them all for `main.tsx`.
+
+```
+providers/
+├── index.ts           # composes all providers, exports <AppProviders>
+├── QueryProvider/
+│   ├── QueryProvider.tsx
+│   └── index.ts
+└── ThemeProvider/     # example — add as needed
+    ├── ThemeProvider.tsx
+    └── index.ts
+```
+
+`main.tsx` imports only `<AppProviders>` — never individual providers directly.
+
+```tsx
+// main.tsx
+import { AppProviders } from "@/providers"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <AppProviders>
+      <RouterProvider router={router} />
+    </AppProviders>
+  </StrictMode>
+)
+```
+
+---
+
 ## State
 
 | Type | Tool | Location |
 |------|------|----------|
-| Server / cache | TanStack Query | `services/` |
+| Server / cache | TanStack Query | `services/<entity>/hooks/` |
 | Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
+| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
 | Local component | `useState` | inline |
 | Local persisted | `useLocalStorage` | `features/shared/hooks/` |
 
@@ -132,22 +198,6 @@ Zustand: single global store (`useAppStore`). Add slices to the same store — d
 | `lib/utils.ts` | `cn` | Tailwind class merge (clsx + twMerge) |
 
 Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
-
----
-
-## Providers (main.tsx)
-
-Wrapping order defined in `main.tsx`:
-
-```tsx
-<StrictMode>
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>
-</StrictMode>
-```
-
-Add new providers here, in the correct order (most global first).
 
 ---
 
@@ -171,7 +221,7 @@ interface PaginatedData<T> {
 ```
 
 Use `ApiResponse<PaginatedData<T>>` for paginated endpoints.  
-Domain types live in `services/<entity>.ts` or `features/<feature>/schemas/`.
+Domain types live in `features/<feature>/types/` or inferred from `features/<feature>/schemas/`.
 
 ---
 
@@ -206,3 +256,27 @@ Copy `.env.example` to `.env` and set values as needed.
 | `VITE_OPENAI_API_KEY` | If using AI | OpenAI client |
 
 Always consume via `@config` — never `import.meta.env` or `process.env` on the frontend.
+
+---
+
+## Tests
+
+All tests live inside `src/`, mirroring the source tree:
+
+```
+src/tests/
+├── unit/
+│   ├── lib/
+│   │   └── utils.test.ts
+│   └── features/
+│       └── shared/
+│           └── hooks/
+│               └── useLocalStorage/
+│                   └── useLocalStorage.test.ts
+└── e2e/
+    └── features/
+        └── home/
+            └── home.e2e.ts
+```
+
+No test files alongside source files — `src/tests/` is the single test root.
