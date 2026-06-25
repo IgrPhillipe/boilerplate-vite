@@ -1,9 +1,6 @@
-export interface User {
-	id: string;
-	name: string | null;
-	email: string;
-	createdAt: string;
-}
+import type { User } from "./schemas";
+
+export type { User };
 
 export interface CreateUserInput {
 	name: string;
@@ -12,7 +9,7 @@ export interface CreateUserInput {
 
 export interface UpdateUserInput {
 	id: string;
-	data: Partial<Pick<User, "name">>;
+	data: Partial<Pick<User, "name" | "image">>;
 }
 
 export interface ListUsersParams {
