@@ -10,25 +10,25 @@ import "./styles/index.css";
 const router = createRouter({ routeTree });
 
 declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
+	interface Register {
+		router: typeof router;
+	}
 }
 
 const enableMocking = async (): Promise<void> => {
-  if (!import.meta.env.DEV) return;
+	if (!import.meta.env.DEV) return;
 
-  const { worker } = await import("@/mocks/browser");
+	const { worker } = await import("@/mocks/browser");
 
-  await worker.start({ onUnhandledRequest: "bypass" });
+	await worker.start({ onUnhandledRequest: "bypass" });
 };
 
 enableMocking().then(() => {
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <Providers>
-        <RouterProvider router={router} />
-      </Providers>
-    </StrictMode>,
-  );
+	createRoot(document.getElementById("root")!).render(
+		<StrictMode>
+			<Providers>
+				<RouterProvider router={router} />
+			</Providers>
+		</StrictMode>,
+	);
 });
