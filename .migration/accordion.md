@@ -6,7 +6,7 @@
 
 **src/components/ui/accordion.tsx** — created fresh from stock new-york registry content, then transformed in-place.
 
-- Import: `@radix-ui/react-accordion` → `@base-ui/react/accordion` (namespace import `AccordionPrimitive`)
+- Import: `@radix-ui/react-accordion` → named import `{ Accordion as AccordionPrimitive } from "@base-ui/react/accordion"` (the module exports `{ Accordion: { Root, Item, Header, Trigger, Panel } }`, not a bare namespace)
 - `Accordion` root: `AccordionPrimitive.Root` (no `type`/`collapsible` props needed at wrapper level; consumers must pass `multiple` bool instead of `type="multiple"`)
 - `AccordionItem`: `AccordionPrimitive.Item` — no change to class or structure
 - `AccordionTrigger`: chevron selector `[&[data-state=open]>svg]:rotate-180` → `[&[data-panel-open]>svg]:rotate-180` (Base UI sets `data-panel-open` on trigger when panel is open)
