@@ -13,6 +13,9 @@ pnpm install
 pnpm dev        # http://localhost:5173
 pnpm build      # type-check + bundle
 pnpm lint       # biome + eslint
+pnpm validate   # format + lint:fix + type-check
+pnpm test       # Vitest unit tests
+pnpm type-check # TypeScript check only
 ```
 
 Copy `.env.example` to `.env` and set:
