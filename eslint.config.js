@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
+import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
@@ -20,12 +21,14 @@ export default defineConfig([
 				tsconfigRootDir: import.meta.dirname,
 			},
 		},
+		plugins: { "unused-imports": unusedImports },
 		extends: [
 			reactHooks.configs.flat["recommended-latest"],
 			reactRefresh.configs.vite,
 		],
 		rules: {
 			"func-style": ["error", "expression", { allowArrowFunctions: true }],
+			"unused-imports/no-unused-imports": "error",
 		},
 	},
 	{
