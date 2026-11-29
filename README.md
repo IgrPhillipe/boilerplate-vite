@@ -15,14 +15,15 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 - **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
 - **Testing:** Vitest, Testing Library, Playwright, MSW
-- **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm
+- **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js, pnpm
+- Node.js 24 (see `.nvmrc`)
+- pnpm 12 (pinned in `package.json`; `corepack enable` picks it up)
 
 ### Installation
 
