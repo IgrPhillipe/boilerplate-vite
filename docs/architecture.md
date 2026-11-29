@@ -73,6 +73,7 @@ features/
 ```
 
 Rules:
+
 - All 6 subfolders + `index.ts` are mandatory in every feature scaffold
 - Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
@@ -117,24 +118,24 @@ providers/
 
 ## State
 
-| Type | Tool | Location |
-|------|------|----------|
-| Server / cache | TanStack Query | `services/<entity>/hooks/` |
-| Global client-side | Zustand (`useAppStore`) | `features/shared/store/` |
-| Feature-scoped global | Zustand slice | `features/<feature>/store/` |
-| Local component | `useState` | inline |
-| Local persisted | `useLocalStorage` | `features/shared/hooks/` |
+| Type                  | Tool                    | Location                    |
+| --------------------- | ----------------------- | --------------------------- |
+| Server / cache        | TanStack Query          | `services/<entity>/hooks/`  |
+| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`    |
+| Feature-scoped global | Zustand slice           | `features/<feature>/store/` |
+| Local component       | `useState`              | inline                      |
+| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`    |
 
 ---
 
 ## Lib (Singletons)
 
-| File | Exports | Usage |
-|------|---------|-------|
-| `lib/http.ts` | `http` (ky) | HTTP client |
-| `lib/query-client.ts` | `queryClient` | TanStack Query instance |
-| `lib/ai.ts` | `openai` | OpenAI via Vercel AI SDK |
-| `lib/utils.ts` | `cn` | Tailwind class merge |
+| File                  | Exports       | Usage                    |
+| --------------------- | ------------- | ------------------------ |
+| `lib/http.ts`         | `http` (ky)   | HTTP client              |
+| `lib/query-client.ts` | `queryClient` | TanStack Query instance  |
+| `lib/ai.ts`           | `openai`      | OpenAI via Vercel AI SDK |
+| `lib/utils.ts`        | `cn`          | Tailwind class merge     |
 
 Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
 
@@ -146,7 +147,7 @@ Environment variables validated in `src/config/config.ts` with Zod.
 Exported as named constants via `@config` — never read `import.meta.env` elsewhere.
 
 ```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+import { API_URL, OPENAI_API_KEY, type Env } from "@config";
 ```
 
 ---
