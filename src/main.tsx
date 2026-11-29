@@ -23,12 +23,16 @@ const enableMocking = async (): Promise<void> => {
 	await worker.start({ onUnhandledFrame: "bypass" });
 };
 
-enableMocking().then(() => {
-	createRoot(document.getElementById("root")!).render(
-		<StrictMode>
-			<Providers>
-				<RouterProvider router={router} />
-			</Providers>
-		</StrictMode>,
-	);
-});
+enableMocking()
+	.catch((error: unknown) => {
+		console.error("[MSW] Mocking disabled:", error);
+	})
+	.finally(() => {
+		createRoot(document.getElementById("root")!).render(
+			<StrictMode>
+				<Providers>
+					<RouterProvider router={router} />
+				</Providers>
+			</StrictMode>,
+		);
+	});
