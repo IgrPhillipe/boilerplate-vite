@@ -1,3 +1,4 @@
+import { toSearchParams } from "@features/shared";
 import { http } from "@lib/http";
 
 import { UsersEndpoints as e } from "./endpoints";
@@ -9,15 +10,10 @@ import type {
 	User,
 } from "./types";
 
-const toSearchParams = (params: ListUsersParams = {}) =>
-	Object.fromEntries(
-		Object.entries(params)
-			.filter(([, value]) => value !== undefined && value !== "")
-			.map(([key, value]) => [key, String(value)]),
-	);
-
 export const getUsers = (params?: ListUsersParams) =>
-	http.get(e.list, { searchParams: toSearchParams(params) }).json<UserList>();
+	http
+		.get(e.list, { searchParams: toSearchParams({ ...params }) })
+		.json<UserList>();
 
 export const getUser = (id: string) => http.get(e.detail(id)).json<User>();
 
