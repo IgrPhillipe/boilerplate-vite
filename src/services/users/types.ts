@@ -3,17 +3,18 @@ import type { User } from "./schemas";
 export type { User };
 
 export interface CreateUserInput {
-	name: string;
 	email: string;
+	name?: string;
+	password: string;
 }
 
 export interface UpdateUserInput {
 	id: string;
-	data: Partial<Pick<User, "name" | "image">>;
+	data: Partial<CreateUserInput>;
 }
 
 export interface ListUsersParams {
 	page?: number;
-	pageSize?: number;
+	limit?: number;
 	search?: string;
 }
