@@ -28,6 +28,7 @@
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
+		"check": "pnpm lint && pnpm type-check && pnpm test",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
 		"prepare": "husky"
 	},
