@@ -130,24 +130,23 @@ providers/
 
 ## Lib (Singletons)
 
-| File                  | Exports       | Usage                    |
-| --------------------- | ------------- | ------------------------ |
-| `lib/http.ts`         | `http` (ky)   | HTTP client              |
-| `lib/query-client.ts` | `queryClient` | TanStack Query instance  |
-| `lib/ai.ts`           | `openai`      | OpenAI via Vercel AI SDK |
-| `lib/utils.ts`        | `cn`          | Tailwind class merge     |
+| File                  | Exports       | Usage                   |
+| --------------------- | ------------- | ----------------------- |
+| `lib/http.ts`         | `http` (ky)   | HTTP client             |
+| `lib/query-client.ts` | `queryClient` | TanStack Query instance |
+| `lib/utils.ts`        | `cn`          | Tailwind class merge    |
 
-Never instantiate ky, QueryClient, or OpenAI outside of `lib/`.
+Never instantiate ky or QueryClient outside of `lib/`.
 
 ---
 
 ## Config
 
 Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as named constants via `@config` — never read `import.meta.env` elsewhere.
+Exported as `AppConfig` via `@config` — never read `import.meta.env` elsewhere.
 
 ```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config";
+import { AppConfig, type Env } from "@config";
 ```
 
 ---
