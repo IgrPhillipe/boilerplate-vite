@@ -20,7 +20,7 @@ const enableMocking = async (): Promise<void> => {
 
 	const { worker } = await import("@/mocks/browser");
 
-	await worker.start({ onUnhandledRequest: "bypass" });
+	await worker.start({ onUnhandledFrame: "bypass" });
 };
 
 enableMocking().then(() => {
