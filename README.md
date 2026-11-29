@@ -1,68 +1,74 @@
-# boilerplate-vite
+# Boilerplate Vite
 
-React 19 frontend boilerplate. Opinionated stack, conventions documented, ready to extend.
+Starter template for React single-page apps. It ships an opinionated stack with routing, a typed API layer, mocks, tests, linting and AI-agent configuration already wired up, so a new project starts from working conventions instead of an empty folder.
 
-**Stack:** Vite 8 · React 19 · TypeScript 6 · TanStack Router · TanStack Query 5 · Zustand · Zod · React Hook Form · ky · Tailwind CSS 4 · shadcn/ui · Vercel AI SDK
+## Features
+- File-based routing with TanStack Router and automatic route code splitting
+- Per-entity API layer (`example`, `users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
+- MSW mock handlers and factories per service, started automatically in development
+- Environment variables validated with Zod at startup (`src/config/config.ts`)
+- Shared hooks (`useZodForm`, `useLocalStorage`) and formatters, parsers and regexes for Brazilian formats (BRL, CPF/CNPJ, phone, ZIP code)
+- Preconfigured OpenAI client for the Vercel AI SDK in `src/lib/ai.ts`
 
----
+## Tech Stack
+- **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
+- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
+- **Testing:** Vitest, Testing Library, Playwright, MSW
+- **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm
+- **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
-## Getting started
+## Getting Started
+
+### Prerequisites
+- Node.js, pnpm
+
+### Installation
+Create a new repository from this template with **Use this template** on GitHub, or with the GitHub CLI:
 
 ```bash
+gh repo create <your-app> --template IgrPhillipe/boilerplate-vite --private --clone
+cd <your-app>
 pnpm install
-pnpm dev        # http://localhost:5173
-pnpm build      # type-check + bundle
-pnpm lint       # biome + eslint
-pnpm validate   # format + lint:fix + type-check
-pnpm test       # Vitest unit tests
-pnpm type-check # TypeScript check only
+cp .env.example .env
 ```
 
-Copy `.env.example` to `.env` and set:
+Then rename the package in `package.json` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_API_URL` | No (default: `/api`) | API base URL |
-| `VITE_OPENAI_API_KEY` | If using AI | OpenAI key for Vercel AI SDK |
-
-Env vars are validated at startup via `src/config/config.ts` — see [architecture.md](docs/architecture.md).
-
----
-
-## Docs
-
-| File | Contents |
-|------|----------|
-| [`docs/architecture.md`](docs/architecture.md) | Layer diagram, data flow, provider order, singletons |
-| [`docs/conventions.md`](docs/conventions.md) | Naming, file structure, component/hook/service patterns |
-
-**Layout:** `src/features/` (domains) · `src/services/` (API) · `src/routes/` (TanStack Router) · `src/providers/` (`<Providers>` in `main.tsx`) · `src/tests/` (unit + e2e)
-
----
-
-## Project structure
-
+```bash
+git clone git@github.com:IgrPhillipe/boilerplate-vite.git
+cd boilerplate-vite
+pnpm install
+cp .env.example .env
 ```
+
+`VITE_API_URL` sets the API base URL (defaults to `/api`). `VITE_OPENAI_API_KEY` is only needed when you use the AI client.
+
+### Running
+```bash
+pnpm dev
+```
+
+The app runs at `http://localhost:5173`. Other scripts:
+
+- `pnpm build`: type-check and build for production
+- `pnpm test`: run unit tests in watch mode (`pnpm test:run` for a single run, `pnpm test:coverage` for coverage)
+- `pnpm test:e2e`: run Playwright end-to-end tests
+- `pnpm lint`: run Biome and ESLint
+- `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
+
+## Project Structure
+```text
 src/
-  routes/           TanStack Router file-based routing
-  providers/        Global React providers
-  features/         Domain-driven feature modules
-  services/         Client API layer (per entity)
-  lib/              Singletons (http, queryClient, ai, utils)
-  config/           Validated env vars
-  components/ui/    shadcn/ui components
-  styles/           Global CSS
-  tests/
-    unit/           Vitest unit tests
-    e2e/            Playwright end-to-end tests
+  routes/          TanStack Router file-based routes
+  features/        Domain modules (pages, components, hooks, schemas, store)
+  services/        API layer per entity, with query hooks and MSW mocks
+  providers/       Global React providers composed in main.tsx
+  lib/             Singletons: http client, query client, AI client, utils
+  config/          Zod-validated environment variables
+  components/ui/   shadcn/ui components
+  tests/           Vitest unit tests and Playwright e2e tests
+docs/              Architecture and coding conventions
+.agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
----
-
-## Tech notes
-
-- **React Compiler** enabled — auto-memoises. Avoid manual `useMemo`/`useCallback` unless profiling shows need.
-- **TanStack Router** uses `autoCodeSplitting: true` — routes lazy-loaded automatically.
-- **Tailwind CSS 4** — no config file; customise via CSS variables in `src/styles/`.
-- **Biome** handles formatting + fast linting; ESLint adds React-specific rules on top.
-- **shadcn/ui** components land in `src/components/ui/` via CLI — do not move them.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
