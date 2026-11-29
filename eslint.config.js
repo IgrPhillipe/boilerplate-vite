@@ -7,6 +7,8 @@ import tseslint from "typescript-eslint";
 export default defineConfig([
 	globalIgnores([
 		"dist",
+		"public",
+		"test-artifacts",
 		"src/routeTree.gen.ts",
 		".claude/**",
 		".cursor/**",
@@ -15,7 +17,6 @@ export default defineConfig([
 	{
 		files: ["**/*.{ts,tsx}"],
 		languageOptions: {
-			parser: tseslint.parser,
 			parserOptions: {
 				projectService: true,
 				tsconfigRootDir: import.meta.dirname,
@@ -23,6 +24,7 @@ export default defineConfig([
 		},
 		plugins: { "unused-imports": unusedImports },
 		extends: [
+			tseslint.configs.recommendedTypeChecked,
 			reactHooks.configs.flat["recommended-latest"],
 			reactRefresh.configs.vite,
 		],
