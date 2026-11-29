@@ -18,7 +18,7 @@ Overview of the architectural decisions for this boilerplate.
 ├─────────────────────────────────┤
 │          providers/             │  Global React providers — composed in main.tsx
 ├─────────────────────────────────┤
-│            lib/                 │  Singletons: http, queryClient, ai, utils
+│            lib/                 │  Singletons: http, queryClient, utils
 ├─────────────────────────────────┤
 │           config/               │  Validated env vars (Zod)
 ├─────────────────────────────────┤

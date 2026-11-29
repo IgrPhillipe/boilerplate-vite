@@ -18,7 +18,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature utilities (hooks, schemas, store, types)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # http.ts, query-client.ts, ai.ts, utils.ts
+├── lib/                    # http.ts, query-client.ts, utils.ts
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
 ├── services/               # API requests + hooks, organized per entity
@@ -232,13 +232,14 @@ src/tests/
 Validated in `src/config/config.ts` with Zod. Import via `@config` — never `import.meta.env` directly.
 
 ```typescript
-import { API_URL, OPENAI_API_KEY, type Env } from "@config"
+import { AppConfig, type Env } from "@config"
 ```
 
 | Constant | Env var | Usage |
 |----------|---------|-------|
-| `API_URL` | `VITE_API_URL` | API base URL (default: `/api`) |
-| `OPENAI_API_KEY` | `VITE_OPENAI_API_KEY` | OpenAI key (Vercel AI SDK) |
+| `AppConfig.API_URL` | `VITE_API_URL` | API base URL (default: `/api`) |
+
+Never put secrets in `VITE_*` variables: they are inlined into the browser bundle.
 
 ---
 
