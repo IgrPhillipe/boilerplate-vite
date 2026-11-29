@@ -8,7 +8,6 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 - MSW mock handlers and factories per service, started automatically in development
 - Environment variables validated with Zod at startup (`src/config/config.ts`)
 - Shared hooks (`useZodForm`, `useLocalStorage`) and formatters, parsers and regexes for Brazilian formats (BRL, CPF/CNPJ, phone, ZIP code)
-- Preconfigured OpenAI client for the Vercel AI SDK in `src/lib/ai.ts`
 
 ## Tech Stack
 - **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
@@ -41,7 +40,7 @@ pnpm install
 cp .env.example .env
 ```
 
-`VITE_API_URL` sets the API base URL (defaults to `/api`). `VITE_OPENAI_API_KEY` is only needed when you use the AI client.
+`VITE_API_URL` sets the API base URL (defaults to `/api`).
 
 ### Running
 ```bash
@@ -63,7 +62,7 @@ src/
   features/        Domain modules (pages, components, hooks, schemas, store)
   services/        API layer per entity, with query hooks and MSW mocks
   providers/       Global React providers composed in main.tsx
-  lib/             Singletons: http client, query client, AI client, utils
+  lib/             Singletons: http client, query client, utils
   config/          Zod-validated environment variables
   components/ui/   shadcn/ui components
   tests/           Vitest unit tests and Playwright e2e tests

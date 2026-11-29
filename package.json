@@ -32,14 +32,12 @@
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check"
 	},
 	"dependencies": {
-		"@ai-sdk/openai": "^3.0.74",
 		"@base-ui/react": "^1.6.0",
 		"@fontsource-variable/ibm-plex-sans": "^5.2.8",
 		"@hookform/resolvers": "^5.4.0",
 		"@tailwindcss/vite": "^4.3.1",
 		"@tanstack/react-query": "^5.101.1",
 		"@tanstack/react-router": "latest",
-		"ai": "^6.0.209",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"dayjs": "^1.11.21",
