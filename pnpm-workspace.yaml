@@ -1,0 +1,5 @@
+allowBuilds:
+  msw: true
+permissions:
+  '@tanstack/router-plugin':
+    skills: false
