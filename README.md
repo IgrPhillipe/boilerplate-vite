@@ -3,6 +3,7 @@
 Starter template for React single-page apps. It ships an opinionated stack with routing, a typed API layer, mocks, tests, linting and AI-agent configuration already wired up, so a new project starts from working conventions instead of an empty folder.
 
 ## Features
+
 - File-based routing with TanStack Router and automatic route code splitting
 - Per-entity API layer (`example`, `users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
 - MSW mock handlers and factories per service, started automatically in development
@@ -10,6 +11,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 - Shared hooks (`useZodForm`, `useLocalStorage`) and formatters, parsers and regexes for Brazilian formats (BRL, CPF/CNPJ, phone, ZIP code)
 
 ## Tech Stack
+
 - **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
 - **Testing:** Vitest, Testing Library, Playwright, MSW
@@ -19,9 +21,11 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js, pnpm
 
 ### Installation
+
 Create a new repository from this template with **Use this template** on GitHub, or with the GitHub CLI:
 
 ```bash
@@ -43,6 +47,7 @@ cp .env.example .env
 `VITE_API_URL` sets the API base URL (defaults to `/api`).
 
 ### Running
+
 ```bash
 pnpm dev
 ```
@@ -56,6 +61,7 @@ The app runs at `http://localhost:5173`. Other scripts:
 - `pnpm validate`: format, fix lint issues and type-check (also runs on `git push` through Husky)
 
 ## Project Structure
+
 ```text
 src/
   routes/          TanStack Router file-based routes
