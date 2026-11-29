@@ -11,7 +11,7 @@ export const userHandlers = [
 		HttpResponse.json(makeUser({ id: params.id as string })),
 	),
 	http.post(url(e.create), () => HttpResponse.json(makeUser())),
-	http.patch(url(e.update(":id")), ({ params }) =>
+	http.put(url(e.update(":id")), ({ params }) =>
 		HttpResponse.json(makeUser({ id: params.id as string })),
 	),
 	http.delete(

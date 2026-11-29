@@ -8,7 +8,9 @@ export const useUpdateUser = () => {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (input: UpdateUserInput) => updateUser(input),
-		onSuccess: (_data, { id }) =>
-			queryClient.invalidateQueries({ queryKey: userKeys.detail(id) }),
+		onSuccess: (user) => {
+			queryClient.setQueryData(userKeys.detail(user.id), user);
+			return queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+		},
 	});
 };
