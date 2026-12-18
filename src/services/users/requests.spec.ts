@@ -11,7 +11,13 @@ import {
 } from "vitest";
 
 import { userHandlers } from "./mocks/handlers";
-import { deleteUser, getUsers, updateUser } from "./requests";
+import {
+	createUser,
+	deleteUser,
+	getUser,
+	getUsers,
+	updateUser,
+} from "./requests";
 
 // Node's fetch needs absolute URLs; the browser resolves the default "/api".
 vi.mock("@/config", () => ({
@@ -42,6 +48,22 @@ describe("users requests", () => {
 		await getUsers({ page: 2, limit: 5, search: "ada" });
 
 		expect(recorded.query).toBe("?page=2&limit=5&search=ada");
+	});
+
+	test("getUser reads the user at its own path", async () => {
+		const id = "user-7";
+
+		const user = await getUser(id);
+
+		expect(user.id).toBe("user-7");
+	});
+
+	test("createUser sends a POST and returns the created user", async () => {
+		const input = { email: "new@example.com", password: "fake-password" };
+
+		const user = await createUser(input);
+
+		expect(user).toHaveProperty("id");
 	});
 
 	test("updateUser sends a PUT to the user's path and returns the saved user", async () => {
