@@ -23,7 +23,7 @@ src/
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
 ├── services/               # API requests + hooks, organized per entity
 ├── styles/                 # index.css + CSS variables
-└── tests/                  # mirrors src structure (unit/ + e2e/)
+└── tests/                  # e2e/ (Playwright journeys) + fixtures/ — see docs/testing.md
 ```
 
 Project docs live in `docs/` at the repository root.
@@ -136,7 +136,7 @@ Always use aliases — never relative paths between distinct modules.
 - Forms: always `useZodForm` — never bare `useForm`
 - Types inferred from Zod schemas: `z.infer<typeof schema>`
 - Arrow functions only — no `function` declarations (exceptions: shadcn/ui primitives in `src/components/ui/` and `src/lib/utils.ts`)
-- Tests live in `src/tests/` mirroring `src/` (`unit/` for Vitest, `e2e/` for Playwright)
+- Tests follow `docs/testing.md`: rule specs as `<file>.spec.ts` next to the source, journeys in `src/tests/e2e/<area>.e2e.ts`
 - Global React providers go in `src/providers/`, each following the folder-per-unit pattern
 - Prefer object params when a function has 2+ arguments
 
@@ -203,27 +203,15 @@ src/services/<name>/hooks/
 
 ## Tests
 
-```
-src/tests/
-├── unit/
-│   ├── lib/
-│   │   └── utils.test.ts
-│   └── features/
-│       └── shared/
-│           └── hooks/
-│               └── useLocalStorage.test.ts
-└── e2e/
-    └── features/
-        └── home/
-            └── home.e2e.ts
-```
+The standard is [docs/testing.md](testing.md): what gets a test, file names, titles, shape, determinism and coverage. In short:
 
-| Rule        | Detail                               |
-| ----------- | ------------------------------------ |
-| Location    | `src/tests/<mirrors-src-path>/`      |
-| File naming | `<name>.test.ts` or `<name>.spec.ts` |
-| Imports     | always via aliases — never relative  |
-| Runner      | Vitest (`pnpm test`)                 |
+| Kind    | Runner     | File                                 |
+| ------- | ---------- | ------------------------------------ |
+| Rule    | Vitest     | `<file>.spec.ts` next to the source  |
+| Journey | Playwright | `src/tests/e2e/<area>.e2e.ts` (flat) |
+| Fixture | —          | `src/tests/fixtures/`                |
+
+Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests with `./<file>`; everything else goes through aliases.
 
 ---
 

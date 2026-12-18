@@ -56,8 +56,8 @@ pnpm dev
 The app runs at `http://localhost:5173`. Other scripts:
 
 - `pnpm build`: type-check and build for production
-- `pnpm test`: run unit tests once (`pnpm test:watch` for watch mode, `pnpm test:coverage` for coverage)
-- `pnpm test:e2e`: run Playwright end-to-end tests (run `pnpm exec playwright install chromium` once first)
+- `pnpm test`: run the rule specs once (`pnpm test:watch` for watch mode, `pnpm test:coverage` to also check the coverage thresholds)
+- `pnpm test:e2e`: run the Playwright journeys (run `pnpm exec playwright install chromium` once first)
 - `pnpm lint`: run Biome and ESLint
 - `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
 - `pnpm validate`: format, fix lint issues and type-check
@@ -73,12 +73,12 @@ src/
   lib/             Singletons: http client, query client, utils
   config/          Zod-validated environment variables
   components/ui/   shadcn/ui components
-  tests/           Vitest unit tests and Playwright e2e tests
-docs/              Architecture and coding conventions
+  tests/           Playwright journeys (e2e/) and shared fixtures; rule specs sit next to their source
+docs/              Architecture, coding conventions and the test standard
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for what to test and how.
 
 ## License
 
