@@ -2,6 +2,8 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
+import { TIME_ZONE } from "./src/tests/fixtures/clock.ts";
+
 export default defineConfig({
 	test: {
 		environment: "jsdom",
@@ -9,6 +11,7 @@ export default defineConfig({
 		setupFiles: ["./vitest.setup.ts"],
 		include: ["src/**/*.spec.{ts,tsx}"],
 		exclude: ["node_modules"],
+		env: { TZ: TIME_ZONE },
 		coverage: {
 			provider: "v8",
 			reportsDirectory: "./test-artifacts/coverage",

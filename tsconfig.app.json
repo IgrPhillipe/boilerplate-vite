@@ -36,5 +36,6 @@
 			"@providers/*": ["./src/providers/*"]
 		}
 	},
-	"include": ["src"]
+	"include": ["src"],
+	"exclude": ["src/tests/e2e"]
 }
