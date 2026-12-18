@@ -20,9 +20,9 @@ const SENSITIVE_THRESHOLD = { lines: 90, branches: 90 };
 
 export default defineConfig({
 	test: {
+		// The rules run in the browser and read localStorage and window, so they
+		// run in jsdom. Components aren't tested (docs/testing.md, section 2).
 		environment: "jsdom",
-		globals: true,
-		setupFiles: ["./vitest.setup.ts"],
 		include: ["src/**/*.spec.{ts,tsx}"],
 		exclude: ["node_modules"],
 		env: { TZ: TIME_ZONE },
