@@ -1,6 +1,8 @@
 # Testing
 
-The test standard for this template and every app built from it. Test what a user does, end to end. Write unit tests only for the rules where a bug costs money, data or access. Every test has the same layout, title and shape. The same standard applies to the team's other boilerplates.
+The test standard for this template and every app built from it. Test what a user does, end to end. Write unit tests only for the rules where a bug costs money, data or access. Every test has the same layout, title and shape, and lint checks the parts a tool can check.
+
+The same standard applies to the three boilerplates (`boilerplate-nest`, `boilerplate-next` and `boilerplate-vite`): the same sections, names, shape and rules. Only what depends on the stack changes: the runners in section 1, the sensitive list, the coverage map, the commands and the test environment in section 11. A change to the standard goes to the three together.
 
 ## 1. Kinds of test
 
@@ -63,6 +65,7 @@ The test title is one English sentence that says what happens and when. Read tog
 - **Check outcomes, not internals:** what the user sees, or what a public function returns or saves. Never a private variable, a call count of our own code or a render count.
 - **Journeys find elements the way a person does:** `getByRole`, `getByLabel` and `getByText`. A `data-testid` only when there is no accessible name, and then the accessible name is the bug to fix.
 - **Journeys go through the app fixture** (`src/tests/e2e/app.ts`): it fixes the clock and the time zone, blocks every host but the dev server, and fails the test on any console error.
+- **Use `test`, never `it`.** Import `describe`, `expect`, `test` and `vi` from `vitest`; there are no globals.
 
 ### Templates
 
@@ -184,7 +187,7 @@ CI runs lint, types, rules with the coverage thresholds, the build and the journ
 These parts of the standard are checked by tools, so a PR that breaks them fails:
 
 - **ESLint** (`@vitest/eslint-plugin` on `*.spec.ts`, `eslint-plugin-playwright` on `*.e2e.ts`): `test` instead of `it`, lowercase titles without "should", "works", "correctly", "properly" or "test", no focused tests, no skipped tests (a conditional Playwright skip needs a reason), no `waitForTimeout`, no conditions in a test, and every test asserts something.
-- **Vitest:** runs only `src/**/*.spec.{ts,tsx}`, in `TIME_ZONE`, with 90% line and branch thresholds on the sensitive modules.
+- **Vitest:** runs only `src/**/*.spec.{ts,tsx}`, in `TIME_ZONE` and the `jsdom` environment (the rules run in the browser and read `localStorage` and `window`), with no globals and 90% line and branch thresholds on the sensitive modules.
 - **Playwright:** runs only `src/tests/e2e/*.e2e.ts`, forbids `test.only`, and never retries.
 
 The rest (the sensitive list, Arrange-Act-Assert, the journey map) is checked in review with section 10.
