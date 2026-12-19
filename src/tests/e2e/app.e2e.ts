@@ -1,3 +1,4 @@
+import { MOCK_FAILURES_KEY } from "@/mocks/failures";
 import { expect, test } from "@/tests/e2e/app";
 import { NOW, TIME_ZONE } from "@/tests/fixtures/clock";
 
@@ -45,5 +46,25 @@ test.describe("App fixture", () => {
 			status: 503,
 			body: { statusCode: 503, message: "Down for maintenance" },
 		});
+	});
+
+	test("the mock API still starts when the stored failures are malformed", async ({
+		page,
+	}) => {
+		await page.addInitScript(
+			([key, value]) => localStorage.setItem(key, value),
+			[
+				MOCK_FAILURES_KEY,
+				JSON.stringify([null, 5, { method: "trace", path: "users" }]),
+			],
+		);
+		await page.goto("/");
+		await expect(page.getByRole("heading")).toBeVisible();
+
+		const status = await page.evaluate(
+			async () => (await fetch("/api/users")).status,
+		);
+
+		expect(status).toBe(200);
 	});
 });

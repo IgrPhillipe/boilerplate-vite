@@ -3,12 +3,12 @@ import { HttpResponse, http, type RequestHandler } from "msw";
 import { setupWorker } from "msw/browser";
 import { HttpNetworkFrame } from "msw/experimental";
 
-import { MOCK_FAILURES_KEY, type MockFailure } from "./failures";
+import { MOCK_FAILURES_KEY, validMockFailures } from "./failures";
 import { handlers } from "./handlers";
 
-/** A handler per stored failure, answering in the API's error shape. */
+/** A handler per stored failure, answering in the API's error shape. A malformed entry is skipped, so the worker still starts. */
 const failureHandlers = (): RequestHandler[] =>
-	readStoredValue<MockFailure[]>(MOCK_FAILURES_KEY, []).map(
+	validMockFailures(readStoredValue<unknown>(MOCK_FAILURES_KEY, [])).map(
 		({ method, path, status, message }) =>
 			http[method](`/api/${path}`, () =>
 				HttpResponse.json({ statusCode: status, message }, { status }),

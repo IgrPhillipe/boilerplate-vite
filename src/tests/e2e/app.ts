@@ -1,6 +1,10 @@
 import { test as base, type ConsoleMessage, expect } from "@playwright/test";
 
-import { MOCK_FAILURES_KEY, type MockFailure } from "@/mocks/failures";
+import {
+	failureUrl,
+	MOCK_FAILURES_KEY,
+	type MockFailure,
+} from "@/mocks/failures";
 import { NOW } from "@/tests/fixtures/clock";
 
 export type App = {
@@ -20,10 +24,6 @@ export type App = {
  * `{ status: "401", url: /\/api\/auth\/login$/ }`.
  */
 const EXPECTED_RESPONSES: { status: string; url: RegExp }[] = [];
-
-/** The URL a failure answers, in a log line: `users/:id` -> `/api/users/<id>`. */
-const failureUrl = ({ path }: MockFailure) =>
-	new RegExp(`/api/${path.replace(/:[^/]+/g, "[^/?\\s]+")}(?=[?\\s]|$)`);
 
 const responseStatus = (message: ConsoleMessage) =>
 	/^Failed to load resource: the server responded with a status of (\d{3})/.exec(
