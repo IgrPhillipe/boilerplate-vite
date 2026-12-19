@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 import { TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 
 // Modules on the sensitive list (docs/testing.md, section 2). Each keeps 90%
-// line and branch coverage; add the path of every new sensitive module here.
+// line and branch coverage, file by file; add the path of every new sensitive module here.
 const SENSITIVE_MODULES = [
 	"src/config/config.ts",
 	"src/services/users/requests.ts",
@@ -14,9 +14,10 @@ const SENSITIVE_MODULES = [
 	"src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts",
 	"src/features/shared/utils/formatters/{toDate,toDateTime,toTime}.ts",
 	"src/features/shared/utils/regex/{cpfRegexp,cnpjRegexp,dateRegexp}.ts",
+	"src/features/shared/schemas/primitives.ts",
 ];
 
-const SENSITIVE_THRESHOLD = { lines: 90, branches: 90 };
+const SENSITIVE_THRESHOLD = { lines: 90, branches: 90, perFile: true };
 
 export default defineConfig({
 	test: {
