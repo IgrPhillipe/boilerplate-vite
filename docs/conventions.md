@@ -33,17 +33,36 @@ Project docs live in `docs/` at the repository root.
 
 ## Naming
 
-| Context            | Pattern               | Example                        |
-| ------------------ | --------------------- | ------------------------------ |
-| Components / Pages | PascalCase            | `FleetListPage`, `DataTable`   |
-| Hooks              | `use<Action><Entity>` | `useGetUsers`, `useZodForm`    |
-| API requests       | camelCase verb+noun   | `getUsers`, `createUser`       |
-| Variables          | camelCase             | `pageCount`, `isLoading`       |
-| Constants          | UPPER_SNAKE_CASE      | `PAGE_SIZE`, `API_URL`         |
-| Schema files       | `<entity>.schema.ts`  | `user.schema.ts`               |
-| Service files      | kebab-case            | `query-keys.ts`, `requests.ts` |
-| UI components      | kebab-case (shadcn)   | `button.tsx`                   |
-| Route files        | kebab-case            | `add.tsx`, `index.tsx`         |
+| Context            | Pattern                            | Example                                  |
+| ------------------ | ---------------------------------- | ---------------------------------------- |
+| Components / Pages | PascalCase                         | `FleetListPage`, `DataTable`             |
+| Hooks              | `use<Action><Entity>`              | `useGetUsers`, `useZodForm`              |
+| API requests       | camelCase verb+noun                | `getUsers`, `createUser`                 |
+| Variables          | camelCase                          | `pageCount`, `isLoading`                 |
+| Constants          | UPPER_SNAKE_CASE                   | `PAGE_SIZE`, `API_URL`                   |
+| Schema files       | `<entity>.schema.ts`               | `user.schema.ts`                         |
+| Service files      | role names (`docs/standards.md`)   | `requests.ts`, `query-keys.ts`           |
+| UI components      | kebab-case (shadcn)                | `button.tsx`                             |
+| Route files        | kebab-case, with TanStack's tokens | `index.tsx`, `__root.tsx`, `$userId.tsx` |
+
+### Files and folders
+
+The names in every stack are in `docs/standards.md`, "Naming". Here a file is named after what it exports, in its case; route files and route folders are kebab-case, since they become URLs; generated code keeps the generator's names. Biome's `useFilenamingConvention` checks the case of each file, with one override per folder in `biome.json` on top of the shared kebab-case default. It doesn't check folders or whether a name matches its export: review does.
+
+| Folder                                                                      | Convention                                                                                                                                                                            | Example                                                                        | Biome                   |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------- |
+| root, `standards/`                                                          | kebab-case                                                                                                                                                                            | `vite.config.ts`, `playwright.config.ts`, `vitest.config.ts`                   | kebab-case (shared)     |
+| `src/routes/`                                                               | TanStack Router's file routes: each `.` segment kebab-case, with `__root`, `index`, `route`, `lazy`, a `_layout` prefix, a `posts_` suffix, `$param` (camelCase), `$` and `{-$param}` | `__root.tsx`, `index.tsx`, `posts.$postId.tsx`, `_auth/route.tsx`              | a `match` regex         |
+| `src/routes/**/-<folder>/`                                                  | files TanStack ignores (`-components/`), named after their export                                                                                                                     | `-components/PostCard.tsx`                                                     | camelCase or PascalCase |
+| `src/components/ui/`                                                        | as `shadcn add` writes them                                                                                                                                                           | `button.tsx`                                                                   | kebab-case              |
+| `src/features/`, `src/providers/`, `src/components/<Name>/`                 | folder per unit, the file named after its export; utils one function per file                                                                                                         | `HomePage/HomePage.tsx`, `useZodForm/useZodForm.ts`, `parseCents.ts`           | camelCase or PascalCase |
+| `src/services/<entity>/`                                                    | role files, hooks named after their export, `schemas/<entity>.schema.ts`                                                                                                              | `requests.ts`, `useGetUsers/useGetUsers.ts`, `user.schema.ts`                  | camelCase or PascalCase |
+| `src/services/<entity>/query-keys.ts`                                       | a role name in kebab-case                                                                                                                                                             | `query-keys.ts`                                                                | kebab-case              |
+| `src/lib/`, `src/config/`, `src/mocks/`, files in `src/`                    | named after the export, or a role name                                                                                                                                                | `queryClient.ts`, `http.ts`, `browser.ts`, `main.tsx`                          | camelCase or PascalCase |
+| `src/tests/`                                                                | role names and fixtures; journeys `e2e/<area>.e2e.ts`; specs `<file>.spec.ts` next to the source                                                                                      | `fixtures/realDelay.ts`, `e2e/routes.e2e.ts`, `requests.spec.ts`               | camelCase or PascalCase |
+| `src/tests/**/global-setup.ts`, `src/tests/setup-*.ts`, `src/vite-env.d.ts` | the test runners' setup files, and Vite's type file                                                                                                                                   | `setup-clock.ts`, `vite-env.d.ts`                                              | kebab-case              |
+| `src/routeTree.gen.ts`                                                      | written by the router plugin                                                                                                                                                          | `routeTree.gen.ts`                                                             | none (Biome skips it)   |
+| folders                                                                     | kebab-case; a unit's folder is named like the unit                                                                                                                                    | `features/home/`, `services/users/hooks/queries/`, `HomePage/`, `useGetUsers/` | not checked             |
 
 ---
 
