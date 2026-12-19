@@ -1,8 +1,7 @@
+import { userKeys } from "@services/users/query-keys";
+import { updateUser } from "@services/users/requests";
+import type { UpdateUserInput } from "@services/users/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-import { userKeys } from "../../../query-keys";
-import { updateUser } from "../../../requests";
-import type { UpdateUserInput } from "../../../types";
 
 export const useUpdateUser = () => {
 	const queryClient = useQueryClient();

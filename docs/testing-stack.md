@@ -176,14 +176,14 @@ The boilerplate has no screen that saves data and no protected route, so there i
 
 ## 7. Commands and CI
 
-| Command              | Runs here                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `pnpm test`          | Vitest: every `src/**/*.spec.{ts,tsx}`, in `jsdom`                                                     |
-| `pnpm test:coverage` | The same with the coverage report in `test-artifacts/coverage`, failing below the thresholds           |
-| `pnpm test:e2e`      | Playwright: the flat `src/tests/e2e/*.e2e.ts`, in Chromium, starting `pnpm dev` unless it already runs |
-| `pnpm check`         | `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook runs it           |
+| Command              | Runs here                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`          | Vitest: every `src/**/*.spec.{ts,tsx}`, in `jsdom`                                                             |
+| `pnpm test:coverage` | The same with the coverage report in `test-artifacts/coverage`, failing below the thresholds                   |
+| `pnpm test:e2e`      | Playwright: the flat `src/tests/e2e/*.e2e.ts`, in Chromium, starting `pnpm dev` unless it already runs         |
+| `pnpm check`         | `pnpm standards`, `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook runs it |
 
-CI has two jobs on every PR. The first runs `pnpm type-check`, `pnpm lint`, `pnpm test:coverage` and `pnpm build`. The second installs Chromium and runs `pnpm test:e2e`, and uploads `test-artifacts/playwright` when it fails.
+CI has two jobs on every PR. The first runs `pnpm standards`, `pnpm type-check`, `pnpm lint`, `pnpm test:coverage` and `pnpm build`. The second installs Chromium and runs `pnpm test:e2e`, and uploads `test-artifacts/playwright` when it fails.
 
 ## 8. Enforcement
 

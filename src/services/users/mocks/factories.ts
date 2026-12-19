@@ -1,4 +1,4 @@
-import type { User, UserList } from "../schemas";
+import type { User, UserList } from "@services/users/schemas";
 
 export const makeUser = (overrides?: Partial<User>): User => ({
 	id: "user-1",

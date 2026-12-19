@@ -1,3 +1,5 @@
+import { makeUser } from "@services/users/mocks/factories";
+import { userHandlers } from "@services/users/mocks/handlers";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import {
@@ -10,8 +12,6 @@ import {
 	vi,
 } from "vitest";
 
-import { makeUser } from "./mocks/factories";
-import { userHandlers } from "./mocks/handlers";
 import {
 	createUser,
 	deleteUser,
