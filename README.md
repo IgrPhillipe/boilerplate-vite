@@ -14,7 +14,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 
 - **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
-- **Testing:** Vitest, Testing Library, Playwright, MSW
+- **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
 
@@ -56,8 +56,8 @@ pnpm dev
 The app runs at `http://localhost:5173`. Other scripts:
 
 - `pnpm build`: type-check and build for production
-- `pnpm test`: run unit tests once (`pnpm test:watch` for watch mode, `pnpm test:coverage` for coverage)
-- `pnpm test:e2e`: run Playwright end-to-end tests (run `pnpm exec playwright install chromium` once first)
+- `pnpm test`: run the rule specs once (`pnpm test:watch` for watch mode, `pnpm test:coverage` to also check the coverage thresholds)
+- `pnpm test:e2e`: run the Playwright journeys (run `pnpm exec playwright install chromium` once first)
 - `pnpm lint`: run Biome and ESLint
 - `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
 - `pnpm validate`: format, fix lint issues and type-check
@@ -73,12 +73,12 @@ src/
   lib/             Singletons: http client, query client, utils
   config/          Zod-validated environment variables
   components/ui/   shadcn/ui components
-  tests/           Vitest unit tests and Playwright e2e tests
-docs/              Architecture and coding conventions
+  tests/           Playwright journeys (e2e/) and shared fixtures; rule specs sit next to their source
+docs/              Architecture, coding conventions and the test standard
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
 
-See [docs/architecture.md](docs/architecture.md) for layers and data flow, and [docs/conventions.md](docs/conventions.md) for naming and file patterns.
+See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for the test standard and [docs/testing-stack.md](docs/testing-stack.md) for how this repository meets it.
 
 ## License
 

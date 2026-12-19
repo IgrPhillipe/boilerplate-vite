@@ -18,9 +18,9 @@ declare module "@tanstack/react-router" {
 const enableMocking = async (): Promise<void> => {
 	if (!import.meta.env.DEV) return;
 
-	const { worker } = await import("@/mocks/browser");
+	const { startWorker } = await import("@/mocks/browser");
 
-	await worker.start({ onUnhandledFrame: "bypass" });
+	await startWorker();
 };
 
 enableMocking()

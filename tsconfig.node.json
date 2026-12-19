@@ -22,8 +22,7 @@
 	"include": [
 		"vite.config.ts",
 		"vitest.config.ts",
-		"vitest.setup.ts",
 		"playwright.config.ts",
-		"src/tests/e2e/**/*.ts"
+		"src/tests/fixtures/clock.ts"
 	]
 }

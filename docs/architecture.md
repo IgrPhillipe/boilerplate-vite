@@ -154,12 +154,11 @@ import { AppConfig, type Env } from "@config";
 ## Tests
 
 ```
-src/tests/
-├── unit/
-│   ├── lib/
-│   └── features/
-└── e2e/
-    └── features/
+src/
+├── **/<file>.spec.ts   # rule tests (Vitest), next to the source they test
+└── tests/
+    ├── e2e/            # journeys (Playwright): app.ts fixture + <area>.e2e.ts, flat
+    └── fixtures/       # shared fixtures and builders (clock, data)
 ```
 
-No test files alongside source files — `src/tests/` is the single test root.
+Journeys cover what a user does; rule specs cover only the sensitive list. See [docs/testing.md](testing.md).
