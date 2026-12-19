@@ -70,9 +70,11 @@ src/
   features/        Domain modules (pages, components, hooks, schemas, store)
   services/        API layer per entity, with query hooks and MSW mocks
   providers/       Global React providers composed in main.tsx
-  lib/             Singletons: http client, query client, utils
+  mocks/           MSW worker for development and the failures journeys force
+  lib/             Singletons: http client, query client, utils, dayjs
   config/          Zod-validated environment variables
-  components/ui/   shadcn/ui components
+  components/ui/   shadcn/ui components (Base UI, style base-nova)
+  styles/          Global CSS: Tailwind 4 and the theme variables
   tests/           Playwright journeys (e2e/) and shared fixtures; rule specs sit next to their source
 docs/              Architecture, coding conventions and the test standard
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
