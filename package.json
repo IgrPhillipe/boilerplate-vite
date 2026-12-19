@@ -94,7 +94,7 @@
 	},
 	"standards": {
 		"stack": "vite",
-		"migration": "0003",
+		"migration": "0004",
 		"base": null
 	}
 }
