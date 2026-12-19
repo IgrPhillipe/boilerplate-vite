@@ -12,13 +12,14 @@ Stack: React 19 + Vite + TanStack Router + TanStack Query + Zustand + Zod + reac
 src/
 ├── assets/
 ├── components/
-│   └── ui/                 # shadcn/ui on Base UI (style base-nova) — kebab-case, no own folder
+│   ├── ui/                 # shadcn/ui on Base UI (style base-nova) — kebab-case, no own folder
 │   └── <ComponentName>/    # shared components — PascalCase folder + barrel
 ├── config/                 # validated env vars (config.ts)
 ├── features/
-│   ├── shared/             # cross-feature utilities (hooks, schemas, store, types)
+│   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # http.ts, query-client.ts, utils.ts
+├── lib/                    # http.ts, query-client.ts, utils.ts, dayjs.ts
+├── mocks/                  # MSW worker (browser.ts), handler list, failures for journeys
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
 ├── services/               # API requests + hooks, organized per entity
@@ -32,23 +33,23 @@ Project docs live in `docs/` at the repository root.
 
 ## Naming
 
-| Context            | Pattern                   | Example                        |
-| ------------------ | ------------------------- | ------------------------------ |
-| Components / Pages | PascalCase                | `FleetListPage`, `DataTable`   |
-| Hooks              | `use<Action><Entity>`     | `useGetUsers`, `useZodForm`    |
-| API requests       | camelCase verb+noun       | `getUsers`, `createUser`       |
-| Variables          | camelCase                 | `pageCount`, `isLoading`       |
-| Constants          | UPPER_SNAKE_CASE          | `PAGE_SIZE`, `API_URL`         |
-| Schema files       | kebab-case + `-schema.ts` | `vehicle-schema.ts`            |
-| Service files      | kebab-case                | `query-keys.ts`, `requests.ts` |
-| UI components      | kebab-case (shadcn)       | `button.tsx`                   |
-| Route files        | kebab-case                | `add.tsx`, `index.tsx`         |
+| Context            | Pattern               | Example                        |
+| ------------------ | --------------------- | ------------------------------ |
+| Components / Pages | PascalCase            | `FleetListPage`, `DataTable`   |
+| Hooks              | `use<Action><Entity>` | `useGetUsers`, `useZodForm`    |
+| API requests       | camelCase verb+noun   | `getUsers`, `createUser`       |
+| Variables          | camelCase             | `pageCount`, `isLoading`       |
+| Constants          | UPPER_SNAKE_CASE      | `PAGE_SIZE`, `API_URL`         |
+| Schema files       | `<entity>.schema.ts`  | `user.schema.ts`               |
+| Service files      | kebab-case            | `query-keys.ts`, `requests.ts` |
+| UI components      | kebab-case (shadcn)   | `button.tsx`                   |
+| Route files        | kebab-case            | `add.tsx`, `index.tsx`         |
 
 ---
 
 ## Folder Pattern
 
-All components, pages, and hooks use the folder-per-unit pattern — no exceptions:
+All components, pages, hooks and providers use the folder-per-unit pattern. The only exception is the shadcn/ui files in `components/ui/`:
 
 ```
 UnitName/
@@ -99,8 +100,8 @@ Barrel in `features/<name>/index.ts`:
 
 ```typescript
 export * from "./components";
-export * from "./pages";
 export * from "./hooks";
+export * from "./pages";
 export * from "./schemas";
 export * from "./store";
 export * from "./types";
@@ -110,7 +111,7 @@ export * from "./types";
 
 ## Path Aliases
 
-Always use aliases — never relative paths between distinct modules.
+Between modules, import through an `@` alias. A `./` import is fine for a sibling file or a barrel; `../` is forbidden, so a file deeper in a module uses the alias of its own folder (`@services/users/requests`).
 
 | Alias                  | Resolves to        |
 | ---------------------- | ------------------ |
@@ -129,7 +130,7 @@ Always use aliases — never relative paths between distinct modules.
 
 ## Rules
 
-- Never use relative paths — always use `@` aliases
+- Between modules, use `@` aliases; `./` only for a sibling file or a barrel; never `../`
 - Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `services/requests.ts` must be pure functions (no React hooks)
 - Forms: always `useZodForm` — never bare `useForm`
@@ -210,13 +211,13 @@ The standard is [docs/testing.md](testing.md): what gets a test, file names, tit
 | Journey | Playwright | `src/tests/e2e/<area>.e2e.ts` (flat) |
 | Fixture | —          | `src/tests/fixtures/`                |
 
-Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests with `./<file>`; everything else goes through aliases.
+Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests, and its sibling files, with `./`; everything else goes through aliases.
 
 ---
 
 ## Environment Variables
 
-Validated in `src/config/config.ts` with Zod. Import via `@config` — never `import.meta.env` directly.
+Validated in `src/config/config.ts` with Zod. Import via `@config` — never `import.meta.env` directly. The one exception is Vite's built-in `import.meta.env.DEV` in `main.tsx`, which starts MSW only in development.
 
 ```typescript
 import { AppConfig, type Env } from "@config";
@@ -235,4 +236,4 @@ Never put secrets in `VITE_*` variables: they are inlined into the browser bundl
 - **Routing:** TanStack Router in `src/routes/`; `routeTree.gen.ts` is auto-generated — never edit manually
 - **Entry:** `main.tsx` imports `<Providers>` and mounts `<RouterProvider>`
 - **Env vars:** `VITE_*` prefix; augment `ImportMetaEnv` in `src/vite-env.d.ts` when adding new vars
-- **ESLint exceptions:** `func-style` off for `src/components/ui/**` and `src/lib/utils.ts`
+- **Lint exceptions:** `src/components/ui/**` and `src/lib/utils.ts` may use `function` declarations and export non-components: ESLint turns off `func-style` and `react-refresh/only-export-components` there, and Biome skips `useArrowFunction` and the `prefer-const-arrow` plugin
