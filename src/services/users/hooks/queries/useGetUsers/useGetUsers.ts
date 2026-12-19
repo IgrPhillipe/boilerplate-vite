@@ -1,8 +1,7 @@
+import { userKeys } from "@services/users/query-keys";
+import { getUsers } from "@services/users/requests";
+import type { ListUsersParams } from "@services/users/types";
 import { useQuery } from "@tanstack/react-query";
-
-import { userKeys } from "../../../query-keys";
-import { getUsers } from "../../../requests";
-import type { ListUsersParams } from "../../../types";
 
 export const useGetUsers = (params?: ListUsersParams) =>
 	useQuery({
