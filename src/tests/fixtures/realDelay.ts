@@ -1,4 +1,4 @@
-// Captured when this module loads, before any fake timer is installed.
+// The native timer, kept even if a test fakes `setTimeout` later (the clock setup fakes only Date).
 const nativeSetTimeout = globalThis.setTimeout;
 
 /** Waits `ms` of real time, whatever the fake timers do. */
