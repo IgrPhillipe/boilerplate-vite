@@ -13,7 +13,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
-- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives, Lucide icons
+- **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives (Lucide icons, installed by the shadcn CLI when a component needs them)
 - **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm, GitHub Actions CI, Dependabot
 - **AI tooling:** agent skills in `.agents/skills/` (linked into `.claude/skills/` for Claude Code), pinned in `skills-lock.json`. Some skills include Python helper scripts, which is why GitHub lists Python as a language.
