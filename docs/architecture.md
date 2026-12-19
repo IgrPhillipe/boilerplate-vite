@@ -31,7 +31,7 @@ Upper layers import lower layers. Never the reverse.
 
 `features/shared` is the exception: it imports only `lib/`, so every layer may import it. `services/` takes `ApiResponse` and `toSearchParams` from it.
 
-Imports use `@` path aliases — see `docs/conventions.md`.
+Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 
 ---
 
@@ -46,7 +46,7 @@ Imports use `@` path aliases — see `docs/conventions.md`.
 ```
 routes/
 ├── __root.tsx       # root layout — <Outlet /> only
-└── index.tsx        # route "/" — imports pages from @features/<feature>
+└── index.tsx        # route "/" — imports pages from @/features/<feature>
 ```
 
 ---
@@ -78,7 +78,7 @@ features/
 Rules:
 
 - All 6 subfolders + `index.ts` are mandatory in every feature scaffold (`shared` has no `pages/` and adds `utils/`)
-- Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
+- Imports between features always via barrel: `@/features/home` ✅, `@/features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
 
 ---
@@ -168,10 +168,10 @@ Never instantiate ky or QueryClient outside of `lib/`.
 ## Config
 
 Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as `AppConfig` via `@config` — never read `import.meta.env` elsewhere (`main.tsx` reads only Vite's built-in `DEV` flag, to start MSW).
+Exported as `AppConfig` via `@/config` — never read `import.meta.env` elsewhere (`main.tsx` reads only Vite's built-in `DEV` flag, to start MSW).
 
 ```typescript
-import { AppConfig, type Env } from "@config";
+import { AppConfig, type Env } from "@/config";
 ```
 
 ---

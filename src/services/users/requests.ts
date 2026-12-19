@@ -1,5 +1,5 @@
-import { toSearchParams } from "@features/shared";
-import { http } from "@lib/http";
+import { toSearchParams } from "@/features/shared";
+import { http } from "@/lib/http";
 
 import { UsersEndpoints as e } from "./endpoints";
 import type { UserList } from "./schemas";

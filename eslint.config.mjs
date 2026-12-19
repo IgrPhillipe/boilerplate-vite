@@ -17,6 +17,11 @@ export default defineConfig([
 		],
 	},
 	{
+		// shadcn writes these files: its imports are generated code.
+		files: ["src/components/ui/**/*.{ts,tsx}"],
+		rules: { "no-restricted-imports": "off", "no-restricted-syntax": "off" },
+	},
+	{
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: {
 			"func-style": "off",

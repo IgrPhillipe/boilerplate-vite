@@ -129,29 +129,16 @@ export * from "./types";
 
 ---
 
-## Path Aliases
+## Imports
 
-Between modules, import through an `@` alias. A `./` import is fine for a sibling file or a barrel; `../` is forbidden, so a file deeper in a module uses the alias of its own folder (`@services/users/requests`).
-
-| Alias                  | Resolves to        |
-| ---------------------- | ------------------ |
-| `@/*`                  | `src/*`            |
-| `@components/*`        | `src/components/*` |
-| `@features/*`          | `src/features/*`   |
-| `@config`, `@config/*` | `src/config`       |
-| `@lib/*`               | `src/lib/*`        |
-| `@services/*`          | `src/services/*`   |
-| `@providers/*`         | `src/providers/*`  |
-| `@styles/*`            | `src/styles/*`     |
-| `@assets/*`            | `src/assets/*`     |
-| `@routes/*`            | `src/routes/*`     |
+The one alias is `@/*`, which is `src/*` (`docs/standards.md`, "Imports"): `@/lib/http`, `@/features/home`, `@/config`, `@/services/users/requests`. A file imports a sibling or a barrel with `./`; `../` is an error, and so is a per-folder alias such as `@lib` or `@features`.
 
 ---
 
 ## Rules
 
-- Between modules, use `@` aliases; `./` only for a sibling file or a barrel; never `../`
-- Never import internals of a feature: `@features/home` ✅, `@features/home/components/Hero` ❌
+- Import through `@/*`; `./` only for a sibling file or a barrel; never `../`
+- Never import internals of a feature: `@/features/home` ✅, `@/features/home/components/Hero` ❌
 - `services/requests.ts` must be pure functions (no React hooks)
 - Forms: always `useZodForm` — never bare `useForm`
 - Types inferred from Zod schemas: `z.infer<typeof schema>`
@@ -170,7 +157,7 @@ UI/logic only — no API calls.
 
 ### Shared hooks (`features/shared/hooks/`)
 
-Folder-per-unit, same as all other hooks. Re-exported via `@features/shared`.
+Folder-per-unit, same as all other hooks. Re-exported via `@/features/shared`.
 
 ### API hooks (`services/<entity>/hooks/`)
 
@@ -205,19 +192,19 @@ src/services/<name>/hooks/
 
 ## State
 
-| Type                  | Tool                                      | Location                    |
-| --------------------- | ----------------------------------------- | --------------------------- |
-| Server (cache)        | TanStack Query hooks                      | `services/<entity>/hooks/`  |
-| Global client         | Zustand `useAppStore`                     | `features/shared/store/`    |
-| Feature-scoped global | Zustand slice                             | `features/<feature>/store/` |
-| Local simple          | `useState`                                | inline in component         |
-| Local persisted       | `useLocalStorage` from `@features/shared` | inline or dedicated hook    |
+| Type                  | Tool                                       | Location                    |
+| --------------------- | ------------------------------------------ | --------------------------- |
+| Server (cache)        | TanStack Query hooks                       | `services/<entity>/hooks/`  |
+| Global client         | Zustand `useAppStore`                      | `features/shared/store/`    |
+| Feature-scoped global | Zustand slice                              | `features/<feature>/store/` |
+| Local simple          | `useState`                                 | inline in component         |
+| Local persisted       | `useLocalStorage` from `@/features/shared` | inline or dedicated hook    |
 
 ---
 
 ## HTTP Client
 
-`http` instance exported from `@lib/http` (ky). Never import ky directly.
+`http` instance exported from `@/lib/http` (ky). Never import ky directly.
 
 ---
 
@@ -231,16 +218,16 @@ The standard is [docs/testing.md](testing.md): what gets a test, file names, tit
 | Journey | Playwright | `src/tests/e2e/<area>.e2e.ts` (flat) |
 | Fixture | —          | `src/tests/fixtures/`                |
 
-Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests, and its sibling files, with `./`; everything else goes through aliases.
+Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests, and its sibling files, with `./`; everything else goes through `@/*`.
 
 ---
 
 ## Environment Variables
 
-Validated in `src/config/config.ts` with Zod. Import via `@config` — never `import.meta.env` directly. The one exception is Vite's built-in `import.meta.env.DEV` in `main.tsx`, which starts MSW only in development.
+Validated in `src/config/config.ts` with Zod. Import via `@/config` — never `import.meta.env` directly. The one exception is Vite's built-in `import.meta.env.DEV` in `main.tsx`, which starts MSW only in development.
 
 ```typescript
-import { AppConfig, type Env } from "@config";
+import { AppConfig, type Env } from "@/config";
 ```
 
 | Constant            | Env var        | Usage                          |
