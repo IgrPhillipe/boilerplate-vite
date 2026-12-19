@@ -1,0 +1,28 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+
+import { baseRules } from "./standards/eslint.base.mjs";
+import { playwrightRules } from "./standards/eslint.e2e.mjs";
+import { vitestRules } from "./standards/eslint.tests.mjs";
+
+export default defineConfig([
+	globalIgnores(["dist", "public", "test-artifacts", "src/routeTree.gen.ts"]),
+	...baseRules({ tsconfigRootDir: import.meta.dirname }),
+	{
+		files: ["**/*.{ts,tsx}"],
+		extends: [
+			reactHooks.configs.flat["recommended-latest"],
+			reactRefresh.configs.vite,
+		],
+	},
+	{
+		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
+		rules: {
+			"func-style": "off",
+			"react-refresh/only-export-components": "off",
+		},
+	},
+	...vitestRules(["src/**/*.spec.{ts,tsx}"]),
+	...playwrightRules(["src/tests/e2e/**/*.e2e.ts"]),
+]);
