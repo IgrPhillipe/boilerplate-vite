@@ -25,7 +25,11 @@ export default defineConfig({
 		environment: "jsdom",
 		include: ["src/**/*.spec.{ts,tsx}"],
 		exclude: ["node_modules"],
+		// Only Date is faked, starting at NOW (src/tests/setup-clock.ts).
+		setupFiles: ["./src/tests/setup-clock.ts"],
 		env: { TZ: TIME_ZONE },
+		globals: false,
+		retry: 0,
 		coverage: {
 			provider: "v8",
 			reportsDirectory: "./test-artifacts/coverage",
