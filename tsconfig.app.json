@@ -17,17 +17,7 @@
 		/* Linting */
 		"erasableSyntaxOnly": true,
 		"paths": {
-			"@/*": ["./src/*"],
-			"@styles/*": ["./src/styles/*"],
-			"@services/*": ["./src/services/*"],
-			"@config": ["./src/config"],
-			"@config/*": ["./src/config/*"],
-			"@lib/*": ["./src/lib/*"],
-			"@components/*": ["./src/components/*"],
-			"@features/*": ["./src/features/*"],
-			"@routes/*": ["./src/routes/*"],
-			"@assets/*": ["./src/assets/*"],
-			"@providers/*": ["./src/providers/*"]
+			"@/*": ["./src/*"]
 		}
 	},
 	"include": ["src"],
