@@ -111,9 +111,10 @@ describe("createUser", () => {
 
 		await createUser(input);
 
-		expect(sent).toMatchObject({
+		expect(sent).toEqual({
 			method: "POST",
 			path: "/api/users",
+			query: "",
 			body: input,
 		});
 	});
@@ -125,9 +126,10 @@ describe("updateUser", () => {
 
 		await updateUser({ id: "user-9", data: { name: "Ada" } });
 
-		expect(sent).toMatchObject({
+		expect(sent).toEqual({
 			method: "PUT",
 			path: "/api/users/user-9",
+			query: "",
 			body: { name: "Ada" },
 		});
 	});
