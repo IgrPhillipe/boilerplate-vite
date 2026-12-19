@@ -154,12 +154,12 @@ providers/
 
 ## Lib (Singletons)
 
-| File                  | Exports           | Usage                                          |
-| --------------------- | ----------------- | ---------------------------------------------- |
-| `lib/http.ts`         | `http` (ky)       | HTTP client                                    |
-| `lib/query-client.ts` | `queryClient`     | TanStack Query instance                        |
-| `lib/utils.ts`        | `cn`              | Tailwind class merge                           |
-| `lib/dayjs.ts`        | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
+| File                 | Exports           | Usage                                          |
+| -------------------- | ----------------- | ---------------------------------------------- |
+| `lib/http.ts`        | `http` (ky)       | HTTP client                                    |
+| `lib/queryClient.ts` | `queryClient`     | TanStack Query instance                        |
+| `lib/utils.ts`       | `cn`              | Tailwind class merge                           |
+| `lib/dayjs.ts`       | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
 
 Never instantiate ky or QueryClient outside of `lib/`.
 

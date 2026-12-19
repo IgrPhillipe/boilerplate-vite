@@ -18,7 +18,7 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # http.ts, query-client.ts, utils.ts, dayjs.ts
+├── lib/                    # http.ts, queryClient.ts, utils.ts, dayjs.ts
 ├── mocks/                  # MSW worker (browser.ts), handler list, failures for journeys
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
