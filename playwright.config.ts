@@ -5,7 +5,9 @@ import { LOCALE, TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 export default defineConfig({
 	testDir: "./src/tests/e2e",
 	tsconfig: "./tsconfig.e2e.json",
-	testMatch: "*.e2e.ts",
+	// Flat <area>.e2e.ts files only: a nested file is not picked up. The glob is
+	// relative to this file; "*.e2e.ts" alone also matches nested files.
+	testMatch: "src/tests/e2e/*.e2e.ts",
 	fullyParallel: true,
 	forbidOnly: true,
 	retries: 0,
