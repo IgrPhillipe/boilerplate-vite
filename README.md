@@ -22,7 +22,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 
 ### Prerequisites
 
-- Node.js 24 (see `.nvmrc`)
+- Node.js 26 (see `.nvmrc`)
 - pnpm 12 (pinned in `package.json`; `corepack enable` picks it up)
 
 ### Installation
