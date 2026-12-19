@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { isValidCPF } from "./cpfRegexp";
 
 describe("isValidCPF", () => {
-	test.each(["000.000.009-49", "000.000.010-82"])(
+	test.each(["741.852.963-55", "000.000.010-82"])(
 		"%s is valid when its check digits are right",
 		(input) => {
 			const valid = isValidCPF(input);
@@ -33,9 +33,9 @@ describe("isValidCPF", () => {
 			input: "000.126.704-31",
 			reason: "a second digit that isn't 0 when the remainder is 10",
 		},
-		{ input: "000.000.009-48", reason: "a wrong check digit" },
+		{ input: "741.852.963-56", reason: "a wrong check digit" },
 		{ input: "111.111.111-11", reason: "one repeated digit" },
-		{ input: "000.000.009", reason: "missing digits" },
+		{ input: "741.852.963", reason: "missing digits" },
 	])("$input is invalid when it has $reason", ({ input }) => {
 		const valid = isValidCPF(input);
 
