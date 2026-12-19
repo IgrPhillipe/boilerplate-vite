@@ -6,7 +6,7 @@ React 19 app with Vite 8, TanStack Router and Query, ky and MSW. Structure and c
 ## Shared rules
 
 - Everything in the repository is in English: code, comments, docs, commit messages, pull requests.
-- Commits follow Conventional Commits, `type(scope): summary`, with the types in `commitlint.config.mjs`. Subject only, at most 72 characters, imperative, no trailing period, never a body or a trailer, one logical change per commit. The `commit-msg` hook checks it; never bypass it with `--no-verify`.
+- Commits follow Conventional Commits, `type(scope): summary`, with the types in `commitlint.config.mjs`. Subject only, at most 72 characters, imperative, lowercase first word, no trailing period, never a body or a trailer, one logical change per commit. The `commit-msg` hook checks it; never bypass it with `--no-verify`.
 - Never add a `Co-authored-by` trailer or a "Generated with" line, in commits or in pull requests.
 - Before you say a change is done, run `pnpm check`, and `pnpm test:e2e` when it touches a journey or an API contract.
 - Tests follow `docs/testing.md`; how this stack meets it is in `docs/testing-stack.md`.
