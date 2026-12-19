@@ -12,7 +12,7 @@ Stack: React 19 + Vite + TanStack Router + TanStack Query + Zustand + Zod + reac
 src/
 ├── assets/
 ├── components/
-│   └── ui/                 # shadcn/Radix primitives — kebab-case, no own folder
+│   └── ui/                 # shadcn/ui on Base UI (style base-nova) — kebab-case, no own folder
 │   └── <ComponentName>/    # shared components — PascalCase folder + barrel
 ├── config/                 # validated env vars (config.ts)
 ├── features/
