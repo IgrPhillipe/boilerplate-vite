@@ -109,7 +109,7 @@ import { isValidCPF } from "./cpfRegexp";
 
 describe("isValidCPF", () => {
 	test("a CPF with a wrong check digit is invalid", () => {
-		const input = "111.444.777-36";
+		const input = "000.000.009-48";
 
 		const valid = isValidCPF(input);
 

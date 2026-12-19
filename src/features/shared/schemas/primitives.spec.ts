@@ -21,8 +21,8 @@ import {
 	textFieldSchema,
 } from "./primitives";
 
-const CPF = "111.444.777-35";
-const CNPJ = "11.222.333/0001-81";
+const CPF = "000.000.009-49";
+const CNPJ = "00.000.009/0001-00";
 
 describe("cpfSchema", () => {
 	test("accepts a CPF with the right check digits, trimmed", () => {
@@ -32,7 +32,7 @@ describe("cpfSchema", () => {
 	});
 
 	test.each([
-		{ input: "111.444.777-36", reason: "a wrong check digit" },
+		{ input: "000.000.009-48", reason: "a wrong check digit" },
 		{ input: "", reason: "an empty string" },
 	])("rejects $reason with the CPF message", ({ input }) => {
 		const result = cpfSchema.safeParse(input);
@@ -41,7 +41,7 @@ describe("cpfSchema", () => {
 	});
 
 	test("rejects a number with the required message when it isn't text", () => {
-		const result = cpfSchema.safeParse(11144477735);
+		const result = cpfSchema.safeParse(949);
 
 		expect(result.error?.issues[0]?.message).toBe(REQUIRED_ERROR);
 	});
@@ -55,7 +55,7 @@ describe("cnpjSchema", () => {
 	});
 
 	test("rejects a wrong check digit with the CNPJ message", () => {
-		const result = cnpjSchema.safeParse("11.222.333/0001-82");
+		const result = cnpjSchema.safeParse("00.000.009/0001-01");
 
 		expect(result.error?.issues[0]?.message).toBe(REQUIRED_CNPJ);
 	});
@@ -72,8 +72,8 @@ describe("cpfCnpjSchema", () => {
 	});
 
 	test.each([
-		{ reason: "a CPF with a wrong digit", input: "111.444.777-36" },
-		{ reason: "a CNPJ with a wrong digit", input: "11.222.333/0001-82" },
+		{ reason: "a CPF with a wrong digit", input: "000.000.009-48" },
+		{ reason: "a CNPJ with a wrong digit", input: "00.000.009/0001-01" },
 		{ reason: "a number of digits that is neither", input: "1234" },
 	])("rejects $reason with the CPF/CNPJ message", ({ input }) => {
 		const result = cpfCnpjSchema.safeParse(input);
