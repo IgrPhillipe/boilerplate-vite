@@ -18,12 +18,13 @@ The list is `SENSITIVE_MODULES` in `vitest.config.ts`. Each path keeps 90% line 
 | Path                                                                   | Why                                            |
 | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | `src/config/config.ts`                                                 | Input validation: environment variables        |
+| `src/lib/http.ts`                                                      | Data sync: the retry policy of every request   |
 | `src/services/users/requests.ts`                                       | Data sync: the requests to the API             |
 | `src/features/shared/utils/storage/storedValue.ts`                     | Persistence: what the browser keeps            |
 | `src/features/shared/utils/parser/*.ts`                                | Money: cents and amounts from text             |
 | `src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts`        | Money: cents shown as BRL                      |
 | `src/features/shared/utils/formatters/{toDate,toDateTime,toTime}.ts`   | Dates and time zones: a UTC time shown locally |
-| `src/features/shared/utils/regex/{cpfRegexp,cnpjRegexp,dateRegexp}.ts` | Input validation: document numbers and dates   |
+| `src/features/shared/utils/regex/{brlRegexp,cnjRegexp,cpfRegexp,cnpjRegexp,dateRegexp}.ts` | Input validation: amounts, process and document numbers, dates |
 | `src/features/shared/schemas/primitives.ts`                            | Input validation: the form schemas             |
 
 An app adds the rules of its own domain to this table and to `SENSITIVE_MODULES` in the same PR.
