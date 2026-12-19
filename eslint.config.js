@@ -18,7 +18,8 @@ const DISALLOWED_TITLE_WORDS = [
 
 // No try and no fixed wait in a test body (docs/testing.md, sections 4 and 5).
 const NO_TRY_IN_TEST = {
-	selector: "CallExpression[callee.name='test'] TryStatement",
+	selector:
+		"CallExpression:matches([callee.name='test'], [callee.object.name='test'], [callee.callee.object.name='test']) TryStatement",
 	message: "No try in a test body: assert on the outcome.",
 };
 const FIXED_WAIT = "Wait for an outcome, never a fixed time.";
@@ -89,6 +90,16 @@ export default defineConfig([
 				{ name: "setTimeout", message: FIXED_WAIT },
 				{ name: "setInterval", message: FIXED_WAIT },
 			],
+			"no-restricted-properties": [
+				"error",
+				...["window", "globalThis"].flatMap((object) =>
+					["setTimeout", "setInterval"].map((property) => ({
+						object,
+						property,
+						message: FIXED_WAIT,
+					})),
+				),
+			],
 			"no-restricted-imports": [
 				"error",
 				{ name: "node:timers/promises", message: FIXED_WAIT },
@@ -108,7 +119,10 @@ export default defineConfig([
 				"error",
 				{ ignore: ["test.describe"] },
 			],
-			"playwright/no-skipped-test": ["error", { allowConditional: true }],
+			"playwright/no-skipped-test": [
+				"error",
+				{ allowConditional: false, disallowFixme: true },
+			],
 			"playwright/require-annotation-reason": "error",
 			"playwright/no-wait-for-timeout": "error",
 			"playwright/expect-expect": "error",
