@@ -8,5 +8,7 @@ export const readStoredValue = <T>(key: string, fallback: T): T => {
 };
 
 export const writeStoredValue = <T>(key: string, value: T): void => {
+	if (typeof window === "undefined") return;
+
 	window.localStorage.setItem(key, JSON.stringify(value));
 };

@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { readStoredValue, writeStoredValue } from "./storedValue";
 
 afterEach(() => {
+	vi.unstubAllGlobals();
 	localStorage.clear();
 });
 
@@ -21,6 +22,24 @@ describe("readStoredValue", () => {
 		const value = readStoredValue("theme", "light");
 
 		expect(value).toBe("light");
+	});
+});
+
+describe("without a window", () => {
+	test("reading returns the fallback when there is no window", () => {
+		vi.stubGlobal("window", undefined);
+
+		const value = readStoredValue("theme", "light");
+
+		expect(value).toBe("light");
+	});
+
+	test("writing does nothing when there is no window", () => {
+		vi.stubGlobal("window", undefined);
+
+		const writing = () => writeStoredValue("theme", "dark");
+
+		expect(writing).not.toThrow();
 	});
 });
 
