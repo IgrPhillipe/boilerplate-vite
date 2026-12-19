@@ -21,7 +21,6 @@ export default defineConfig({
 			"@services": resolve(import.meta.dirname, "src/services"),
 			"@config": resolve(import.meta.dirname, "src/config"),
 			"@lib": resolve(import.meta.dirname, "src/lib"),
-			"@hooks": resolve(import.meta.dirname, "src/hooks"),
 			"@components": resolve(import.meta.dirname, "src/components"),
 			"@features": resolve(import.meta.dirname, "src/features"),
 			"@routes": resolve(import.meta.dirname, "src/routes"),

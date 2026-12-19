@@ -112,19 +112,18 @@ export * from "./types";
 
 Always use aliases — never relative paths between distinct modules.
 
-| Alias                  | Resolves to                       |
-| ---------------------- | --------------------------------- |
-| `@/*`                  | `src/*`                           |
-| `@components/*`        | `src/components/*`                |
-| `@features/*`          | `src/features/*`                  |
-| `@config`, `@config/*` | `src/config`                      |
-| `@lib/*`               | `src/lib/*`                       |
-| `@services/*`          | `src/services/*`                  |
-| `@providers/*`         | `src/providers/*`                 |
-| `@styles/*`            | `src/styles/*`                    |
-| `@assets/*`            | `src/assets/*`                    |
-| `@routes/*`            | `src/routes/*`                    |
-| `@hooks/*`             | `src/hooks/*` (shadcn CLI target) |
+| Alias                  | Resolves to        |
+| ---------------------- | ------------------ |
+| `@/*`                  | `src/*`            |
+| `@components/*`        | `src/components/*` |
+| `@features/*`          | `src/features/*`   |
+| `@config`, `@config/*` | `src/config`       |
+| `@lib/*`               | `src/lib/*`        |
+| `@services/*`          | `src/services/*`   |
+| `@providers/*`         | `src/providers/*`  |
+| `@styles/*`            | `src/styles/*`     |
+| `@assets/*`            | `src/assets/*`     |
+| `@routes/*`            | `src/routes/*`     |
 
 ---
 
