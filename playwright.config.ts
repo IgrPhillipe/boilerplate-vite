@@ -42,5 +42,7 @@ export default defineConfig({
 		command: "pnpm dev",
 		url: "http://localhost:5173",
 		reuseExistingServer: !process.env.CI,
+		// Journeys use the mock API: a developer's .env can't point them at a real one.
+		env: { VITE_API_URL: "/api", TZ: TIME_ZONE },
 	},
 });
