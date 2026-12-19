@@ -1,3 +1,4 @@
+import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import playwright from "eslint-plugin-playwright";
@@ -14,6 +15,13 @@ const DISALLOWED_TITLE_WORDS = [
 	"properly",
 	"test",
 ];
+
+// No try and no fixed wait in a test body (docs/testing.md, sections 4 and 5).
+const NO_TRY_IN_TEST = {
+	selector: "CallExpression[callee.name='test'] TryStatement",
+	message: "No try in a test body: assert on the outcome.",
+};
+const FIXED_WAIT = "Wait for an outcome, never a fixed time.";
 
 export default defineConfig([
 	globalIgnores([
@@ -45,6 +53,14 @@ export default defineConfig([
 		},
 	},
 	{
+		// A disable comment says why: `-- <reason>` (docs/testing.md, section 11).
+		files: ["**/*.{ts,tsx}"],
+		plugins: { "@eslint-community/eslint-comments": eslintComments },
+		rules: {
+			"@eslint-community/eslint-comments/require-description": "error",
+		},
+	},
+	{
 		files: ["src/components/ui/**/*.{ts,tsx}", "src/lib/utils.ts"],
 		rules: {
 			"func-style": "off",
@@ -67,6 +83,17 @@ export default defineConfig([
 			"vitest/no-disabled-tests": "error",
 			"vitest/no-conditional-in-test": "error",
 			"vitest/no-conditional-tests": "error",
+			"no-restricted-syntax": ["error", NO_TRY_IN_TEST],
+			"no-restricted-globals": [
+				"error",
+				{ name: "setTimeout", message: FIXED_WAIT },
+				{ name: "setInterval", message: FIXED_WAIT },
+			],
+			"no-restricted-imports": [
+				"error",
+				{ name: "node:timers/promises", message: FIXED_WAIT },
+				{ name: "timers/promises", message: FIXED_WAIT },
+			],
 		},
 	},
 	{
@@ -86,6 +113,7 @@ export default defineConfig([
 			"playwright/no-wait-for-timeout": "error",
 			"playwright/expect-expect": "error",
 			"playwright/no-conditional-in-test": "error",
+			"no-restricted-syntax": ["error", NO_TRY_IN_TEST],
 		},
 	},
 ]);

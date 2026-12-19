@@ -58,6 +58,7 @@
 	"devDependencies": {
 		"@babel/core": "^8.1.5",
 		"@biomejs/biome": "2.6.10",
+		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@playwright/test": "^1.65.2",
 		"@rolldown/plugin-babel": "^0.3.2",
 		"@tanstack/router-plugin": "^1.170.1",
