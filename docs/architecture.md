@@ -41,7 +41,7 @@ Imports use `@` path aliases — see `docs/conventions.md`.
 - Each file exports `Route = createFileRoute(...)`
 - `routeTree.gen.ts` is auto-generated — never edit manually
 - `__root.tsx` renders `<Outlet />` only; global providers live in `main.tsx`
-- File names: kebab-case (`/my-page.tsx`)
+- File names: kebab-case, with TanStack's tokens (`about-us.tsx`, `posts.$postId.tsx`); see `docs/conventions.md`, "Files and folders"
 
 ```
 routes/
@@ -154,12 +154,12 @@ providers/
 
 ## Lib (Singletons)
 
-| File                  | Exports           | Usage                                          |
-| --------------------- | ----------------- | ---------------------------------------------- |
-| `lib/http.ts`         | `http` (ky)       | HTTP client                                    |
-| `lib/query-client.ts` | `queryClient`     | TanStack Query instance                        |
-| `lib/utils.ts`        | `cn`              | Tailwind class merge                           |
-| `lib/dayjs.ts`        | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
+| File                 | Exports           | Usage                                          |
+| -------------------- | ----------------- | ---------------------------------------------- |
+| `lib/http.ts`        | `http` (ky)       | HTTP client                                    |
+| `lib/queryClient.ts` | `queryClient`     | TanStack Query instance                        |
+| `lib/utils.ts`       | `cn`              | Tailwind class merge                           |
+| `lib/dayjs.ts`       | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
 
 Never instantiate ky or QueryClient outside of `lib/`.
 
