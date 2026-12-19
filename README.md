@@ -59,7 +59,7 @@ The app runs at `http://localhost:5173`. Other scripts:
 - `pnpm test`: run the rule specs once (`pnpm test:watch` for watch mode, `pnpm test:coverage` to also check the coverage thresholds)
 - `pnpm test:e2e`: run the Playwright journeys (run `pnpm exec playwright install chromium` once first)
 - `pnpm lint`: run Biome and ESLint
-- `pnpm check`: lint, type-check and test without changing files (runs on `git push` through Husky)
+- `pnpm check`: check the shared standard, lint, type-check and test without changing files (runs on `git push` through Husky)
 - `pnpm validate`: format, fix lint issues and type-check
 
 ## Project Structure
