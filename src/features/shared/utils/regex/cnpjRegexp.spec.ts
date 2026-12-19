@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { isValidCNPJ } from "./cnpjRegexp";
 
 describe("isValidCNPJ", () => {
-	test.each(["47.385.216/0001-86", "00.000.009/0010-93"])(
+	test.each(["47.385.216/0001-86", "47.385.216/0005-00"])(
 		"%s is valid when its check digits are right",
 		(input) => {
 			const valid = isValidCNPJ(input);
