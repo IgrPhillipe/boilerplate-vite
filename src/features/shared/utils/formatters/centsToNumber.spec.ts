@@ -3,11 +3,13 @@ import { describe, expect, test } from "vitest";
 import { centsToNumber } from "./centsToNumber";
 
 describe("centsToNumber", () => {
-	test("an amount in cents becomes the same amount in reais", () => {
-		const cents = 123456;
-
+	test.each([
+		{ cents: 123456, expected: 1234.56 },
+		{ cents: 5, expected: 0.05 },
+		{ cents: 0, expected: 0 },
+	])("$cents cents become $expected reais", ({ cents, expected }) => {
 		const reais = centsToNumber(cents);
 
-		expect(reais).toBe(1234.56);
+		expect(reais).toBe(expected);
 	});
 });

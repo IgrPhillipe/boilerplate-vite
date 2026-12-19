@@ -29,9 +29,11 @@
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
 		"test:e2e:ui": "playwright test --ui",
-		"check": "pnpm lint && pnpm type-check && pnpm test",
+		"check": "pnpm standards && pnpm lint && pnpm type-check && pnpm test",
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
-		"prepare": "husky"
+		"prepare": "husky",
+		"standards": "node standards/check-standards.mjs",
+		"standards:update": "node standards/check-standards.mjs --update"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -58,6 +60,8 @@
 	"devDependencies": {
 		"@babel/core": "^8.1.5",
 		"@biomejs/biome": "2.6.10",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
 		"@playwright/test": "^1.65.2",
 		"@rolldown/plugin-babel": "^0.3.2",
@@ -87,5 +91,10 @@
 		"workerDirectory": [
 			"public"
 		]
+	},
+	"standards": {
+		"stack": "vite",
+		"migration": "0000",
+		"base": null
 	}
 }

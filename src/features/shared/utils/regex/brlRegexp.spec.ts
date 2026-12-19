@@ -5,23 +5,25 @@ import { isValidBRL } from "./brlRegexp";
 describe("isValidBRL", () => {
 	test.each([
 		"R$ 1,00",
-		"R$1,00",
+		"R$0,99",
 		"R$ 1.234,56",
 		"R$ 12.345.678,90",
 		"  R$ 5,50  ",
-	])("%s is valid when it is an amount in BRL", (input) => {
+	])("%j is valid when it is an amount in BRL", (input) => {
 		const valid = isValidBRL(input);
 
 		expect(valid).toBe(true);
 	});
 
 	test.each([
-		{ input: "1,00", reason: "no currency symbol" },
-		{ input: "R$ 1.00", reason: "a dot as the decimal separator" },
-		{ input: "R$ 1,0", reason: "one decimal digit" },
-		{ input: "R$ ,50", reason: "no integer part" },
-		{ input: "", reason: "nothing" },
-	])("$input is invalid when it has $reason", ({ input }) => {
+		["1,00", "no currency symbol"],
+		["R$ 1.00", "a dot as the decimal separator"],
+		["R$ 1.234.56", "no decimal comma"],
+		["R$ 10", "no cents"],
+		["R$ 1,0", "one decimal digit"],
+		["R$ ,50", "no integer part"],
+		["", "nothing"],
+	])("%j is invalid when it has %s", (input) => {
 		const valid = isValidBRL(input);
 
 		expect(valid).toBe(false);
