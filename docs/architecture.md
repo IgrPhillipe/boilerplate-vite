@@ -26,8 +26,10 @@ Overview of the architectural decisions for this boilerplate.
 └─────────────────────────────────┘
 ```
 
-**Dependency flow:** routes → features → services → lib → config  
+**Dependency flow:** routes → features → components / services → lib → config  
 Upper layers import lower layers. Never the reverse.
+
+`features/shared` is the exception: it imports only `lib/`, so every layer may import it. `services/` takes `ApiResponse` and `toSearchParams` from it.
 
 Imports use `@` path aliases — see `docs/conventions.md`.
 
@@ -61,6 +63,7 @@ features/
 │   ├── schemas/
 │   ├── store/
 │   ├── types/
+│   ├── utils/       # formatters, parser, regex, storage
 │   └── index.ts
 └── <feature>/
     ├── pages/
@@ -74,7 +77,7 @@ features/
 
 Rules:
 
-- All 6 subfolders + `index.ts` are mandatory in every feature scaffold
+- All 6 subfolders + `index.ts` are mandatory in every feature scaffold (`shared` has no `pages/` and adds `utils/`)
 - Imports between features always via barrel: `@features/home` ✅, `@features/home/components/Hero` ❌
 - `features/shared` contains no business logic — only reusable utilities
 
@@ -87,15 +90,36 @@ API access layer. Separates HTTP requests from React hooks. Each entity gets its
 ```
 services/<entity>/
 ├── index.ts
+├── endpoints.ts      # paths under the API base URL
 ├── requests.ts       # pure HTTP functions (no React)
 ├── query-keys.ts     # query key factory
 ├── types.ts
+├── schemas/
+│   ├── <entity>.schema.ts
+│   └── index.ts
+├── mocks/            # MSW, dev and tests only; not in the barrel
+│   ├── factories.ts
+│   └── handlers.ts
 └── hooks/
     ├── queries/
     │   └── useGetUsers/
     └── mutations/
         └── useCreateUser/
 ```
+
+---
+
+## Mocks (MSW)
+
+```
+mocks/
+├── browser.ts        # setupWorker with the failure handlers first, then the normal ones
+├── failures.ts       # shape and storage key of the failures journeys force (app.failWith)
+└── handlers/
+    └── index.ts      # every services/<entity>/mocks/handlers.ts in one list
+```
+
+`main.tsx` starts the worker only in development (`import.meta.env.DEV`), before it renders; a production build never starts it. A call to `/api/` with no handler is logged as an error, never passed through. `public/mockServiceWorker.js` is the worker script MSW generates (`msw.workerDirectory` in `package.json`).
 
 ---
 
@@ -130,11 +154,12 @@ providers/
 
 ## Lib (Singletons)
 
-| File                  | Exports       | Usage                   |
-| --------------------- | ------------- | ----------------------- |
-| `lib/http.ts`         | `http` (ky)   | HTTP client             |
-| `lib/query-client.ts` | `queryClient` | TanStack Query instance |
-| `lib/utils.ts`        | `cn`          | Tailwind class merge    |
+| File                  | Exports           | Usage                                          |
+| --------------------- | ----------------- | ---------------------------------------------- |
+| `lib/http.ts`         | `http` (ky)       | HTTP client                                    |
+| `lib/query-client.ts` | `queryClient`     | TanStack Query instance                        |
+| `lib/utils.ts`        | `cn`              | Tailwind class merge                           |
+| `lib/dayjs.ts`        | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
 
 Never instantiate ky or QueryClient outside of `lib/`.
 
@@ -143,7 +168,7 @@ Never instantiate ky or QueryClient outside of `lib/`.
 ## Config
 
 Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as `AppConfig` via `@config` — never read `import.meta.env` elsewhere.
+Exported as `AppConfig` via `@config` — never read `import.meta.env` elsewhere (`main.tsx` reads only Vite's built-in `DEV` flag, to start MSW).
 
 ```typescript
 import { AppConfig, type Env } from "@config";
