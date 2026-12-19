@@ -83,7 +83,7 @@
 							"level": "error",
 							"options": {
 								"filenameCases": ["kebab-case"],
-								"match": "(?:(?:_{0,2}[a-z0-9]+(?:-[a-z0-9]+)*_?|\\$(?:[a-z][a-zA-Z0-9]*)?|\\{-\\$[a-z][a-zA-Z0-9]*\\})[.])+()(tsx?)"
+								"match": "(?:-[a-zA-Z][a-zA-Z0-9]*(?:-[a-z0-9]+)*[.]|(?:[(][a-z0-9]+(?:-[a-z0-9]+)*[)]|_{0,2}[a-z0-9]+(?:(?:-|\\[[.]\\])[a-z0-9]+)*_?|\\$(?:[a-z][a-zA-Z0-9]*_?)?|(?:[a-z0-9]+-)*\\{-?\\$[a-z][a-zA-Z0-9]*\\}(?:\\[[.]\\][a-z0-9]+)?)[.])+()(tsx?)"
 							}
 						}
 					}
@@ -126,6 +126,8 @@
 				"src/services/*/query-keys.ts",
 				"src/tests/**/global-setup.ts",
 				"src/tests/setup-*.ts",
+				"src/tests/e2e/*.e2e.ts",
+				"src/features/shared/hooks/use-*.ts",
 				"src/vite-env.d.ts"
 			],
 			"linter": {
