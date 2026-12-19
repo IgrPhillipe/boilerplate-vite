@@ -1,6 +1,7 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import { NOW } from "./clock";
+import { realDelay } from "./realDelay";
 
 describe("the Vitest clock", () => {
 	test("the date starts at NOW when a spec begins", () => {
@@ -13,11 +14,9 @@ describe("the Vitest clock", () => {
 	test("the date moves forward when real time passes", async () => {
 		const before = Date.now();
 
-		const later = vi.waitFor(() => {
-			expect(Date.now()).toBeGreaterThan(before);
-		});
+		await realDelay(50);
 
-		await expect(later).resolves.toBeUndefined();
+		expect(Date.now() - before).toBeGreaterThanOrEqual(40);
 	});
 
 	test("the local time zone is UTC-3 when Node reads TIME_ZONE", () => {
