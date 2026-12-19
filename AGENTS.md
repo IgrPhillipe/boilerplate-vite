@@ -11,5 +11,5 @@ React 19 app with Vite 8, TanStack Router and Query, ky and MSW. Structure and c
 - Before you say a change is done, run `pnpm check`, and `pnpm test:e2e` when it touches a journey or an API contract.
 - Tests follow `docs/testing.md`; how this stack meets it is in `docs/testing-stack.md`.
 - The project-wide conventions are in `docs/standards.md`; the ones of this stack in `docs/conventions.md` and `docs/architecture.md`.
-- A file listed in `standards/manifest.json` is shared by the three boilerplates: change it in all three together, never in one.
+- A file listed in `standards/manifest.json` is shared by the three boilerplates: change it in all three together, never in one, and add a migration (`standards/migrations/README.md`).
 <!-- standards:end -->
