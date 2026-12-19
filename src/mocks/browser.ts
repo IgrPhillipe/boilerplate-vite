@@ -1,5 +1,33 @@
+import { readStoredValue } from "@features/shared";
+import { HttpResponse, http, type RequestHandler } from "msw";
 import { setupWorker } from "msw/browser";
+import { HttpNetworkFrame } from "msw/experimental";
 
+import { MOCK_FAILURES_KEY, type MockFailure } from "./failures";
 import { handlers } from "./handlers";
 
-export const worker = setupWorker(...handlers);
+/** A handler per stored failure, answering in the API's error shape. */
+const failureHandlers = (): RequestHandler[] =>
+	readStoredValue<MockFailure[]>(MOCK_FAILURES_KEY, []).map(
+		({ method, path, status, message }) =>
+			http[method](`/api/${path}`, () =>
+				HttpResponse.json({ statusCode: status, message }, { status }),
+			),
+	);
+
+// The failures go first: MSW answers with the first handler that matches.
+const worker = setupWorker(...failureHandlers(), ...handlers);
+
+/**
+ * A call to the API with no handler is an error, not a pass-through. Anything
+ * else, such as Vite's modules and fonts, goes on to the dev server.
+ */
+export const startWorker = () =>
+	worker.start({
+		onUnhandledFrame: ({ frame, defaults }) => {
+			if (!(frame instanceof HttpNetworkFrame)) return;
+			if (new URL(frame.data.request.url).pathname.startsWith("/api/")) {
+				defaults.error();
+			}
+		},
+	});

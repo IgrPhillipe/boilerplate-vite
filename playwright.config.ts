@@ -2,6 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 import { LOCALE, TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 
+// The runner's own Node process, next to the browser's `timezoneId` below.
+process.env.TZ = TIME_ZONE;
+
+// The only hosts a journey reaches: the dev server.
+const ALLOWED_HOSTS = ["localhost"];
+
 export default defineConfig({
 	testDir: "./src/tests/e2e",
 	tsconfig: "./tsconfig.e2e.json",
@@ -18,6 +24,14 @@ export default defineConfig({
 		locale: LOCALE,
 		timezoneId: TIME_ZONE,
 		trace: "retain-on-failure",
+		// No real network: every host but the allowed ones fails to resolve, so a
+		// request elsewhere logs a console error the app fixture fails on. Unlike
+		// page.route, this also covers the requests MSW's service worker sends on.
+		launchOptions: {
+			args: [
+				`--host-resolver-rules=MAP * ~NOTFOUND, ${ALLOWED_HOSTS.map((host) => `EXCLUDE ${host}`).join(", ")}`,
+			],
+		},
 	},
 	projects: [
 		{ name: "chromium", use: { ...devices["Desktop Chrome"] } },
