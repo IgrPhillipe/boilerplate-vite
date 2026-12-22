@@ -208,4 +208,4 @@ src/
     └── fixtures/       # shared fixtures and builders (clock, data)
 ```
 
-Journeys cover what a user does; rule specs cover only the sensitive list. See [docs/testing.md](testing.md).
+Journeys cover what a user does; a test is added only when the table in [docs/testing.md](testing.md) asks for it.

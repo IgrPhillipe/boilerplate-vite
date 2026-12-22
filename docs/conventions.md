@@ -213,7 +213,7 @@ src/services/<name>/hooks/
 
 ## Tests
 
-The standard is [docs/testing.md](testing.md): what gets a test, file names, titles, shape, determinism and coverage. In short:
+The standard is [docs/testing.md](testing.md): what gets a test, names, shape and determinism. In short:
 
 | Kind    | Runner     | File                                 |
 | ------- | ---------- | ------------------------------------ |
@@ -221,7 +221,7 @@ The standard is [docs/testing.md](testing.md): what gets a test, file names, tit
 | Journey | Playwright | `src/tests/e2e/<area>.e2e.ts` (flat) |
 | Fixture | —          | `src/tests/fixtures/`                |
 
-Rule tests are only for the sensitive list (auth and permissions, persistence, money, data sync, dates and time zones, input validation, platform traps). Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests, and its sibling files, with `./`; everything else goes through `@/*`.
+Titles use `test(...)` and read `<result> when <condition>`; ESLint enforces it. A spec imports the file it tests, and its sibling files, with `./`; everything else goes through `@/*`.
 
 ---
 
