@@ -116,12 +116,13 @@ mocks/
 ├── apiUrl.ts           # a handler's URL under API_URL, and what counts as an API request
 ├── browser.ts          # setupWorker with the failure handlers first, then the normal ones
 ├── failureHandlers.ts  # a handler per failure a journey forces
+├── refuseUnhandledApiCall.ts  # a call to the API with no handler is answered 501
 ├── failures.ts         # shape and storage key of those failures (app.failWith)
 └── handlers/
     └── index.ts        # every services/<entity>/mocks/handlers.ts in one list
 ```
 
-Mocks are off unless `VITE_ENABLE_MOCKS=on`. With it, `pnpm dev` starts the worker and renders only after it is ready (`lib/startApp.ts`), so no call leaves before its mock; a worker that fails to start leaves a message on the page instead of the app. A call under `API_URL` with no handler is logged as an error, never passed through. Handlers write their URL with `apiUrl(path)`, so they still match when `VITE_API_URL` is another path or an absolute URL.
+Mocks are off unless `VITE_ENABLE_MOCKS=on`. With it, `pnpm dev` starts the worker and renders only after it is ready (`lib/startApp.ts`), so no call leaves before its mock; a worker that fails to start leaves a message on the page instead of the app. A call under `API_URL` with no handler is logged as an error and answered 501, so it never reaches a real API (`mocks/refuseUnhandledApiCall.ts`). With the API at the root of the app's own origin nothing tells its calls apart from the app's files, so they do go through. Handlers write their URL with `apiUrl(path)`, so they still match when `VITE_API_URL` is another path or an absolute URL.
 
 A production build never mocks: the import of the worker sits behind `import.meta.env.DEV`, which drops it from the bundle, and `vite.config.ts` removes `public/mockServiceWorker.js` (the worker script MSW generates, `msw.workerDirectory` in `package.json`) from `dist/`.
 

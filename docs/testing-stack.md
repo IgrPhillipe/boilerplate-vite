@@ -22,6 +22,7 @@ The list is `SENSITIVE_MODULES` in `vitest.config.ts`. Each path keeps 90% line 
 | `src/lib/http.ts`                                                                          | Data sync: the retry policy of every request                   |
 | `src/lib/startApp.ts`                                                                      | Platform trap: no call leaves before the mock worker           |
 | `src/mocks/apiUrl.ts`                                                                      | Platform trap: mock URLs under a relative or absolute API URL  |
+| `src/mocks/refuseUnhandledApiCall.ts`                                                      | Platform trap: with mocks on, no call reaches a real API       |
 | `src/services/users/requests.ts`                                                           | Data sync: the requests to the API                             |
 | `src/features/shared/utils/storage/storedValue.ts`                                         | Persistence: what the browser keeps                            |
 | `src/features/shared/utils/parser/*.ts`                                                    | Money: cents and amounts from text                             |
