@@ -9,7 +9,7 @@
 | **Journey** | Playwright | `src/tests/e2e/<area>.e2e.ts`       | `pnpm test:e2e`, against `pnpm dev` with MSW |
 | **Rule**    | Vitest     | `<file>.spec.ts` next to the source | `pnpm test`, in `jsdom`                      |
 
-There is no contract kind (the API lives in its own repository), and no content kind (the app ships no data of its own). Components, pages and hooks have no specs. A sensitive rule that sits in a hook or a component moves into a pure function first.
+There is no contract kind (the API lives in its own repository), and no content kind (the app ships no data of its own). Components, pages and hooks have no specs. A sensitive rule that sits in a hook or a component moves into a pure function first. What the app has no screen for yet, such as a route that throws or a form, is a journey through the harness (section 4).
 
 ## 2. Sensitive modules
 
@@ -52,10 +52,12 @@ An app adds the rules of its own domain to this table and to `SENSITIVE_MODULES`
 `src/tests/e2e/app.ts` exports `test` and `expect`. Every journey imports them from `@/tests/e2e/app`, never from `@playwright/test`. The fixture `app` runs for every test (`auto: true`).
 
 - **Clock:** `page.clock.setSystemTime(NOW)` before the page loads.
-- **Console errors:** any `console.error` or uncaught page error fails the test when it ends. Two kinds of error are let through, by status and URL: the responses in `EXPECTED_RESPONSES` (empty today) and the responses of a forced failure.
+- **Console errors:** any `console.error` or uncaught page error fails the test when it ends. Two kinds of error are let through, by status and URL: the responses in `EXPECTED_RESPONSES` (empty today) and the responses of a forced failure. Any other error a journey provokes is declared with `app.expectError`.
+- **`app.expectError(pattern)`:** lets through the console errors whose text matches, and fails the test if none does, so it also checks that the error is logged. Call it before the error happens.
 - **`app.failWith(failure)`:** makes the mock API answer a call with an error from the next page load on. `failure` is `{ method, path, status, message }`, where `path` is the one the handlers write (`users/:id`). Call it before `page.goto`.
 - **`src/mocks/failures.ts`:** the type, the storage key, `validMockFailures` (drops malformed entries) and `failureUrl` (the regex of a failure's URL under the API URL it is given, with the path escaped), shared by the fixture and the worker. It imports nothing, so Playwright can load it.
-- **`src/mocks/browser.ts`:** reads the stored failures and puts their handlers before the normal ones. A call under `API_URL` with no handler is logged as a console error (`defaults.error()`), which fails the journey; it is not answered with an error response. Vite's modules and fonts go on to the dev server. A malformed stored failure is skipped, so the worker still starts. Only the dev server runs the worker, and only with `VITE_ENABLE_MOCKS=on`.
+- **`src/mocks/browser.ts`:** reads the stored failures and puts their handlers before the normal ones. A call under `API_URL` with no handler is logged as a console error, which fails the journey, and answered 501 (`src/mocks/refuseUnhandledApiCall.ts`). Vite's modules and fonts go on to the dev server. A malformed stored failure is skipped, so the worker still starts. Only the dev server runs the worker, and only with `VITE_ENABLE_MOCKS=on`.
+- **`src/tests/harness/`:** a page for journeys only, at `/src/tests/harness/index.html?path=<route>`: the app's providers, styles and router options (`src/routerOptions.ts`) around routes of its own. `/loader` and `/query` throw until the journey sets `harness-fixed` in `localStorage`; `/form` is a `useZodForm` form. It starts no mock worker. The dev server serves it, and `pnpm build` takes `index.html` alone, so none of it ships.
 - **`src/tests/fixtures/api.ts`:** `API_URL`, the API base URL of the journeys.
 - **`src/tests/fixtures/retry.ts`:** `settle(call)`, which runs a retrying call to its end on fake timers, and `gapsOf(times)`, the waits between its requests.
 - **`src/tests/fixtures/clock.ts`:** `NOW`, `TIME_ZONE` and `LOCALE`.
@@ -177,6 +179,9 @@ describe("getUsers", () => {
 | Journey                                           | Test            | Status |
 | ------------------------------------------------- | --------------- | ------ |
 | Every route opens without errors (the smoke list) | `routes.e2e.ts` | Done   |
+| An unknown address shows the not-found screen     | `errors.e2e.ts` | Done   |
+| A failing route shows an error and recovers       | `errors.e2e.ts` | Done   |
+| A form shows field errors and sends parsed values | `forms.e2e.ts`  | Done   |
 
 The boilerplate has no screen that saves data and no protected route, so there is no other journey and no denied case yet. An app adds a row for each critical flow: sign-in, each form that saves data, each denied access. A new route adds its path to `ROUTES` in `routes.e2e.ts`.
 

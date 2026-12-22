@@ -4,7 +4,8 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 
 ## Features
 
-- File-based routing with TanStack Router and automatic route code splitting
+- File-based routing with TanStack Router, automatic route code splitting, preload on intent and accessible error and not-found screens
+- Light and dark colors that follow the operating system
 - Per-entity API layer (`users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
 - MSW mock handlers and factories per service, on in development with `VITE_ENABLE_MOCKS=on`
 - One retry layer (ky, GETs only) and every API answer checked against its Zod schema
@@ -13,7 +14,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 
 ## Tech Stack
 
-- **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand, React Hook Form, Zod, ky
+- **Frontend:** React 19, TypeScript 6, Vite 8 with the React Compiler, TanStack Router, TanStack Query 5, Zustand (installed, no store yet), React Hook Form, Zod, ky
 - **UI:** Tailwind CSS 4, shadcn/ui components on Base UI primitives (Lucide icons, installed by the shadcn CLI when a component needs them)
 - **Testing:** Vitest, Playwright, MSW
 - **Tooling:** Biome, ESLint, Husky, EditorConfig, pnpm, GitHub Actions CI, Dependabot
@@ -78,9 +79,10 @@ src/
   mocks/           MSW worker for development and the failures journeys force
   lib/             Singletons: http client, query client, utils, dayjs
   config/          Zod-validated environment variables
+  components/      Shared components, such as the error and not-found screens
   components/ui/   shadcn/ui components (Base UI, style base-nova)
   styles/          Global CSS: Tailwind 4 and the theme variables
-  tests/           Playwright journeys (e2e/) and shared fixtures; rule specs sit next to their source
+  tests/           Playwright journeys (e2e/), their harness and shared fixtures; rule specs sit next to their source
 docs/              Architecture, coding conventions and the test standard
 .agents/skills/    AI-agent skills (linked from .claude/skills/)
 ```
