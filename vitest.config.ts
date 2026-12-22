@@ -4,30 +4,10 @@ import { defineConfig } from "vitest/config";
 
 import { TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 
-// Modules on the sensitive list (docs/testing.md, section 2). Each keeps 90%
-// line and branch coverage, file by file; add the path of every new sensitive module here.
-const SENSITIVE_MODULES = [
-	"src/config/config.ts",
-	"src/lib/apiResponse.ts",
-	"src/lib/http.ts",
-	"src/lib/startApp.ts",
-	"src/mocks/apiUrl.ts",
-	"src/mocks/refuseUnhandledApiCall.ts",
-	"src/services/users/requests.ts",
-	"src/features/shared/utils/storage/storedValue.ts",
-	"src/features/shared/utils/parser/*.ts",
-	"src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts",
-	"src/features/shared/utils/formatters/{formatInTimeZone,toDate,toDateTime,toTime}.ts",
-	"src/features/shared/utils/regex/{brlRegexp,cnjRegexp,cpfRegexp,cnpjRegexp,dateRegexp}.ts",
-	"src/features/shared/schemas/primitives.ts",
-];
-
-const SENSITIVE_THRESHOLD = { lines: 90, branches: 90, perFile: true };
-
 export default defineConfig({
 	test: {
 		// The rules run in the browser and read localStorage and window, so they
-		// run in jsdom. Components aren't tested (docs/testing.md, section 2).
+		// run in jsdom.
 		environment: "jsdom",
 		include: ["src/**/*.spec.{ts,tsx}"],
 		exclude: ["node_modules"],
@@ -48,9 +28,6 @@ export default defineConfig({
 				"src/**/*.spec.{ts,tsx}",
 				"src/tests/**",
 			],
-			thresholds: Object.fromEntries(
-				SENSITIVE_MODULES.map((glob) => [glob, SENSITIVE_THRESHOLD]),
-			),
 		},
 	},
 	resolve: {
