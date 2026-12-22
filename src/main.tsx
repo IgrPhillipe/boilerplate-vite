@@ -6,10 +6,11 @@ import { AppConfig } from "@/config";
 import { startApp } from "@/lib/startApp";
 import { Providers } from "@/providers";
 
+import { routerOptions } from "./routerOptions";
 import { routeTree } from "./routeTree.gen";
 import "./styles/index.css";
 
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, ...routerOptions });
 
 declare module "@tanstack/react-router" {
 	interface Register {

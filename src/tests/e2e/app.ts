@@ -15,6 +15,11 @@ export type App = {
 	 * fail the test: the journey checks what the user sees for it.
 	 */
 	failWith: (failure: MockFailure) => Promise<void>;
+	/**
+	 * Declares a console error the journey provokes on purpose: one that matches
+	 * doesn't fail the test, and the test fails if none does.
+	 */
+	expectError: (pattern: RegExp) => void;
 };
 
 /**
@@ -49,6 +54,7 @@ export const test = base.extend<{ app: App }>({
 		async ({ page }, use) => {
 			const errors: string[] = [];
 			const failures: MockFailure[] = [];
+			const declared: { pattern: RegExp; seen: boolean }[] = [];
 			// A forced failure's response, in the console of the page.
 			const isForcedFailure = (message: ConsoleMessage) =>
 				failures.some((failure) =>
@@ -57,12 +63,22 @@ export const test = base.extend<{ app: App }>({
 			page.on("console", (message) => {
 				if (message.type() !== "error") return;
 				if (isExpectedResponse(message) || isForcedFailure(message)) return;
+				const expected = declared.find(({ pattern }) =>
+					pattern.test(message.text()),
+				);
+				if (expected) {
+					expected.seen = true;
+					return;
+				}
 				errors.push(message.text());
 			});
 			page.on("pageerror", (error) => errors.push(error.message));
 			await page.clock.setSystemTime(NOW);
 
 			await use({
+				expectError: (pattern) => {
+					declared.push({ pattern, seen: false });
+				},
 				failWith: async (failure) => {
 					failures.push(failure);
 					await page.addInitScript(
@@ -73,6 +89,10 @@ export const test = base.extend<{ app: App }>({
 			});
 
 			expect(errors, "console errors").toEqual([]);
+			expect(
+				declared.filter(({ seen }) => !seen).map(({ pattern }) => pattern),
+				"declared console errors that never showed",
+			).toEqual([]);
 		},
 		{ auto: true },
 	],
