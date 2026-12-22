@@ -29,7 +29,7 @@ Overview of the architectural decisions for this boilerplate.
 **Dependency flow:** routes → features → components / services → lib → config  
 Upper layers import lower layers. Never the reverse.
 
-`features/shared` is the exception: it imports only `lib/`, so every layer may import it. `services/` takes `ApiResponse` and `toSearchParams` from it.
+`features/shared` is the exception: it imports only `lib/`, so every layer may import it. `services/` takes `toSearchParams` from it.
 
 Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 
@@ -113,13 +113,19 @@ services/<entity>/
 
 ```
 mocks/
-├── browser.ts        # setupWorker with the failure handlers first, then the normal ones
-├── failures.ts       # shape and storage key of the failures journeys force (app.failWith)
+├── apiUrl.ts           # a handler's URL under API_URL, and what counts as an API request
+├── browser.ts          # setupWorker with the failure handlers first, then the normal ones
+├── failureHandlers.ts  # a handler per failure a journey forces
+├── failures.ts         # shape and storage key of those failures (app.failWith)
 └── handlers/
-    └── index.ts      # every services/<entity>/mocks/handlers.ts in one list
+    └── index.ts        # every services/<entity>/mocks/handlers.ts in one list
 ```
 
-`main.tsx` starts the worker only in development (`import.meta.env.DEV`), before it renders; a production build never starts it. A call to `/api/` with no handler is logged as an error, never passed through. `public/mockServiceWorker.js` is the worker script MSW generates (`msw.workerDirectory` in `package.json`).
+Mocks are off unless `VITE_ENABLE_MOCKS=on`. With it, `pnpm dev` starts the worker and renders only after it is ready (`lib/startApp.ts`), so no call leaves before its mock; a worker that fails to start leaves a message on the page instead of the app. A call under `API_URL` with no handler is logged as an error, never passed through. Handlers write their URL with `apiUrl(path)`, so they still match when `VITE_API_URL` is another path or an absolute URL.
+
+A production build never mocks: the import of the worker sits behind `import.meta.env.DEV`, which drops it from the bundle, and `vite.config.ts` removes `public/mockServiceWorker.js` (the worker script MSW generates, `msw.workerDirectory` in `package.json`) from `dist/`.
+
+With mocks off, the dev server proxies `/api/...` to `API_PROXY_TARGET` without the `/api` (`server.proxy` in `vite.config.ts`).
 
 ---
 
@@ -154,12 +160,14 @@ providers/
 
 ## Lib (Singletons)
 
-| File                 | Exports           | Usage                                          |
-| -------------------- | ----------------- | ---------------------------------------------- |
-| `lib/http.ts`        | `http` (ky)       | HTTP client                                    |
-| `lib/queryClient.ts` | `queryClient`     | TanStack Query instance                        |
-| `lib/utils.ts`       | `cn`              | Tailwind class merge                           |
-| `lib/dayjs.ts`       | `dayjs` (default) | Day.js with its plugins and the `pt-br` locale |
+| File                 | Exports                             | Usage                                          |
+| -------------------- | ----------------------------------- | ---------------------------------------------- |
+| `lib/http.ts`        | `http` (ky)                         | HTTP client and the only retry layer           |
+| `lib/apiResponse.ts` | `parseResponse`, `ApiResponseError` | Checks an answer against its schema            |
+| `lib/startApp.ts`    | `startApp`                          | Renders the app, after the mock worker if on   |
+| `lib/queryClient.ts` | `queryClient`                       | TanStack Query instance                        |
+| `lib/utils.ts`       | `cn`                                | Tailwind class merge                           |
+| `lib/dayjs.ts`       | `dayjs` (default)                   | Day.js with its plugins and the `pt-br` locale |
 
 Never instantiate ky or QueryClient outside of `lib/`.
 
@@ -168,7 +176,7 @@ Never instantiate ky or QueryClient outside of `lib/`.
 ## Config
 
 Environment variables validated in `src/config/config.ts` with Zod.  
-Exported as `AppConfig` via `@/config` — never read `import.meta.env` elsewhere (`main.tsx` reads only Vite's built-in `DEV` flag, to start MSW).
+Exported as `AppConfig` via `@/config` — never read `import.meta.env` elsewhere (`main.tsx` reads only Vite's built-in `DEV` flag, so a build drops the mocks).
 
 ```typescript
 import { AppConfig, type Env } from "@/config";
