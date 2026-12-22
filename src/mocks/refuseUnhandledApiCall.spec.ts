@@ -19,9 +19,20 @@ vi.mock("@/config", () => ({
 }));
 
 const server = setupServer();
+/** What the callback returned to MSW, call by call. */
+const outcomes: unknown[] = [];
 
-beforeAll(() => server.listen({ onUnhandledFrame: refuseUnhandledApiCall }));
+beforeAll(() =>
+	server.listen({
+		onUnhandledFrame: (unhandled) => {
+			const outcome = refuseUnhandledApiCall(unhandled);
+			outcomes.push(outcome);
+			return outcome;
+		},
+	}),
+);
 afterEach(() => {
+	outcomes.length = 0;
 	vi.restoreAllMocks();
 });
 afterAll(() => server.close());
@@ -38,6 +49,14 @@ describe("refuseUnhandledApiCall", () => {
 			message: `No mock handler for POST ${url}`,
 		});
 		expect(log).toHaveBeenCalledTimes(1);
+	});
+
+	test("the callback rejects with the answer, so MSW never lets the call through", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+		await fetch(`${ORIGIN}/api/accounts`);
+
+		await expect(outcomes[0]).rejects.toMatchObject({ status: 501 });
 	});
 
 	test("a request outside the API is let through", async () => {

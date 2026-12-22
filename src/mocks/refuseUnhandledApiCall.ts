@@ -21,10 +21,12 @@ export const refuseUnhandledApiCall: OnUnhandledFrame = ({
 	if (!(frame instanceof HttpNetworkFrame)) return;
 	const { method, url } = frame.data.request;
 	if (!isApiRequest(url)) return;
-	// `error()` only logs: without an answer the request would go on.
 	defaults.error();
 	const message = `No mock handler for ${method} ${url}`;
-	frame.errorWith(
+	// MSW lets the request through once this callback returns, even after
+	// `frame.errorWith()`, and in Safari that wins the race.
+	// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- MSW answers with a rejected response
+	return Promise.reject(
 		HttpResponse.json({ statusCode: 501, message }, { status: 501 }),
 	);
 };
