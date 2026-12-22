@@ -1,22 +1,21 @@
 import { HttpResponse, http } from "msw";
 
+import { apiUrl } from "@/mocks/apiUrl";
 import { UsersEndpoints as e } from "@/services/users/endpoints";
 
 import { makeUser, makeUserList } from "./factories";
 
-const url = (path: string) => `/api/${path}`;
-
 export const userHandlers = [
-	http.get(url(e.list), () => HttpResponse.json(makeUserList())),
-	http.get(url(e.detail(":id")), ({ params }) =>
+	http.get(apiUrl(e.list), () => HttpResponse.json(makeUserList())),
+	http.get(apiUrl(e.detail(":id")), ({ params }) =>
 		HttpResponse.json(makeUser({ id: params.id as string })),
 	),
-	http.post(url(e.create), () => HttpResponse.json(makeUser())),
-	http.put(url(e.update(":id")), ({ params }) =>
+	http.post(apiUrl(e.create), () => HttpResponse.json(makeUser())),
+	http.put(apiUrl(e.update(":id")), ({ params }) =>
 		HttpResponse.json(makeUser({ id: params.id as string })),
 	),
 	http.delete(
-		url(e.delete(":id")),
+		apiUrl(e.delete(":id")),
 		() => new HttpResponse(null, { status: 204 }),
 	),
 ];

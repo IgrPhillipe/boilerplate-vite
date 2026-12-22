@@ -5,6 +5,7 @@ import {
 	MOCK_FAILURES_KEY,
 	type MockFailure,
 } from "@/mocks/failures";
+import { API_URL } from "@/tests/fixtures/api";
 import { NOW } from "@/tests/fixtures/clock";
 
 export type App = {
@@ -51,7 +52,7 @@ export const test = base.extend<{ app: App }>({
 			// A forced failure's response, in the console of the page.
 			const isForcedFailure = (message: ConsoleMessage) =>
 				failures.some((failure) =>
-					failureUrl(failure).test(message.location().url),
+					failureUrl(failure, { apiUrl: API_URL }).test(message.location().url),
 				);
 			page.on("console", (message) => {
 				if (message.type() !== "error") return;

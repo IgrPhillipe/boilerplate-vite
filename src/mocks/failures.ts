@@ -31,10 +31,18 @@ const isMockFailure = (value: unknown): value is MockFailure => {
 export const validMockFailures = (stored: unknown): MockFailure[] =>
 	Array.isArray(stored) ? stored.filter(isMockFailure) : [];
 
-/** The URL a failure answers, in a log line: `users/:id` -> `/api/users/<id>`. */
-export const failureUrl = ({ path }: MockFailure) => {
-	const literal = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	return new RegExp(
-		`/api/${literal.replace(/:[^/]+/g, "[^/?\\s]+")}(?=[?\\s]|$)`,
-	);
+const escapeRegExp = (text: string) =>
+	text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The URL a failure answers, in a log line: `users/:id` under `apiUrl` ->
+ * `<apiUrl>/users/<id>`.
+ */
+export const failureUrl = (
+	{ path }: MockFailure,
+	{ apiUrl }: { apiUrl: string },
+) => {
+	const base = escapeRegExp(apiUrl.replace(/\/+$/, ""));
+	const rest = escapeRegExp(path).replace(/:[^/]+/g, "[^/?\\s]+");
+	return new RegExp(`${base}/${rest}(?=[?\\s]|$)`);
 };
