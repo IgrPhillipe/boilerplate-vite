@@ -33,7 +33,8 @@
 		"validate": "pnpm format && pnpm lint:fix && pnpm type-check",
 		"prepare": "husky",
 		"standards": "node standards/check-standards.mjs",
-		"standards:update": "node standards/check-standards.mjs --update"
+		"standards:update": "node standards/check-standards.mjs --update",
+		"standards:pull": "node standards/pull-standards.mjs"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -93,7 +94,7 @@
 	},
 	"standards": {
 		"stack": "vite",
-		"migration": "0010",
+		"migration": "0011",
 		"base": null
 	}
 }
