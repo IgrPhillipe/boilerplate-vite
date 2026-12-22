@@ -204,7 +204,7 @@ describe("a failing query", () => {
 	test("sends its request function once", async () => {
 		const queryFn = vi.fn(() => Promise.reject(new Error("Down")));
 
-		await settle(queryClient.fetchQuery({ queryKey: ["thing"], queryFn }));
+		await settle(queryClient.query({ queryKey: ["thing"], queryFn }));
 
 		expect(queryFn).toHaveBeenCalledTimes(1);
 	});
@@ -213,7 +213,7 @@ describe("a failing query", () => {
 		const calls = failure(503);
 
 		await settle(
-			queryClient.fetchQuery({
+			queryClient.query({
 				queryKey: ["thing"],
 				queryFn: () => http.get("thing").json(),
 			}),

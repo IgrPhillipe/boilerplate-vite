@@ -41,7 +41,7 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 - Each file exports `Route = createFileRoute(...)`
 - `routeTree.gen.ts` is auto-generated — never edit manually
 - `__root.tsx` renders `<Outlet />` only; global providers live in `main.tsx`
-- The router context holds the `queryClient`, so a loader calls `context.queryClient.fetchQuery(...)`: it answers from the cache while the data is fresh and calls the API once it is stale. `ensureQueryData` returns cached data of any age
+- The router context holds the `queryClient`, so a loader calls `context.queryClient.query(...)`: it answers from the cache while the data is fresh and calls the API once it is stale. `staleTime: "static"` returns cached data of any age. `invalidateQueries` alone doesn't refresh a route read with `useLoaderData()`: that takes a navigation or `router.invalidate()`
 - `src/routerOptions.ts` holds every option but the routes. A hovered or focused link preloads its route (`defaultPreload: "intent"`), and the router keeps no preload result of its own (`defaultPreloadStaleTime: 0`), so React Query decides what is fresh
 - File names: kebab-case, with TanStack's tokens (`about-us.tsx`, `posts.$postId.tsx`); see `docs/conventions.md`, "Files and folders"
 
