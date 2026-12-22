@@ -33,10 +33,7 @@ export default defineConfig([
 	{
 		// Over the limit of docs/testing.md before it existed. This list only
 		// shrinks: take a file out when it is rewritten, and never add one.
-		files: [
-			"src/features/shared/schemas/primitives.spec.ts",
-			"src/services/users/requests.spec.ts",
-		],
+		files: ["src/services/users/requests.spec.ts"],
 		rules: { "max-lines": "off" },
 	},
 ]);
