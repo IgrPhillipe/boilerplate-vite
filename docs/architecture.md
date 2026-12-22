@@ -57,7 +57,7 @@ A route that throws shows `components/RouteError`, and an unknown address shows 
 
 ## Colors
 
-`styles/index.css` holds the shadcn/ui variables, light in `:root` and dark under `@media (prefers-color-scheme: dark)`: the operating system picks the scheme, and the `dark:` utilities follow the same query. There is no `.dark` class. An app that adds a theme switch moves the dark variables to `.dark` and declares `@custom-variant dark (&:is(.dark *));`.
+`styles/index.css` holds the shadcn/ui variables, light in `:root` and dark under `@media (prefers-color-scheme: dark)`: the operating system picks the scheme, and the `dark:` utilities follow the same query. There is no `.dark` class. An app that adds a theme switch moves the dark variables to `.dark`, with `color-scheme: dark` next to them and `color-scheme: light` in `:root`, and declares `@custom-variant dark (&:is(.dark *));`.
 
 ---
 
