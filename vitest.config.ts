@@ -13,7 +13,7 @@ const SENSITIVE_MODULES = [
 	"src/features/shared/utils/storage/storedValue.ts",
 	"src/features/shared/utils/parser/*.ts",
 	"src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts",
-	"src/features/shared/utils/formatters/{toDate,toDateTime,toTime}.ts",
+	"src/features/shared/utils/formatters/{formatInTimeZone,toDate,toDateTime,toTime}.ts",
 	"src/features/shared/utils/regex/{brlRegexp,cnjRegexp,cpfRegexp,cnpjRegexp,dateRegexp}.ts",
 	"src/features/shared/schemas/primitives.ts",
 ];
