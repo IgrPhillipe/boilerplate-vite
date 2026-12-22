@@ -19,6 +19,18 @@ test.describe("Not found", () => {
 			page.getByRole("heading", { name: "boilerplate-vite" }),
 		).toBeVisible();
 	});
+
+	test("a second unknown address takes the focus again", async ({ page }) => {
+		await page.goto("/does-not-exist");
+		const heading = page.getByRole("heading", { name: "Page not found" });
+		await expect(heading).toBeFocused();
+		await heading.blur();
+		await expect(heading).not.toBeFocused();
+
+		await page.evaluate(() => history.pushState({}, "", "/neither-does-this"));
+
+		await expect(heading).toBeFocused();
+	});
 });
 
 test.describe("Route errors", () => {
