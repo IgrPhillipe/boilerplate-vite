@@ -50,7 +50,7 @@ const home = createRoute({
 const loader = createRoute({
 	getParentRoute: () => root,
 	path: "/loader",
-	loader: ({ context }) => context.queryClient.ensureQueryData(statusQuery),
+	loader: ({ context }) => context.queryClient.fetchQuery(statusQuery),
 	component: () => <h1>{loader.useLoaderData()}</h1>,
 });
 
