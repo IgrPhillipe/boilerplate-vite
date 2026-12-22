@@ -20,7 +20,6 @@
 		"vitest.config.ts",
 		"playwright.config.ts",
 		"src/tests/fixtures/api.ts",
-		"src/tests/fixtures/clock.ts",
-		"src/tests/standards.spec.ts"
+		"src/tests/fixtures/clock.ts"
 	]
 }
