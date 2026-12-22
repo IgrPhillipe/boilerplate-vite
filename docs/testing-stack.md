@@ -9,31 +9,9 @@
 | **Journey** | Playwright | `src/tests/e2e/<area>.e2e.ts`       | `pnpm test:e2e`, against `pnpm dev` with MSW |
 | **Rule**    | Vitest     | `<file>.spec.ts` next to the source | `pnpm test`, in `jsdom`                      |
 
-There is no contract kind (the API lives in its own repository), and no content kind (the app ships no data of its own). Components, pages and hooks have no specs. A sensitive rule that sits in a hook or a component moves into a pure function first. What the app has no screen for yet, such as a route that throws or a form, is a journey through the harness (section 4).
+There is no contract kind (the API lives in its own repository). A rule that sits in a hook or a component moves into a pure function before it gets a spec. What the app has no screen for yet, such as a route that throws or a form, is a journey through the harness (section 3).
 
-## 2. Sensitive modules
-
-The list is `SENSITIVE_MODULES` in `vitest.config.ts`. Each path keeps 90% line and branch coverage, checked file by file (`perFile: true`).
-
-| Path                                                                                       | Why                                                            |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `src/config/config.ts`                                                                     | Input validation: environment variables                        |
-| `src/lib/apiResponse.ts`                                                                   | Data sync: an answer outside the schema                        |
-| `src/lib/http.ts`                                                                          | Data sync: the retry policy of every request                   |
-| `src/lib/startApp.ts`                                                                      | Platform trap: no call leaves before the mock worker           |
-| `src/mocks/apiUrl.ts`                                                                      | Platform trap: mock URLs under a relative or absolute API URL  |
-| `src/mocks/refuseUnhandledApiCall.ts`                                                      | Platform trap: with mocks on, no call reaches a real API       |
-| `src/services/users/requests.ts`                                                           | Data sync: the requests to the API                             |
-| `src/features/shared/utils/storage/storedValue.ts`                                         | Persistence: what the browser keeps                            |
-| `src/features/shared/utils/parser/*.ts`                                                    | Money: cents and amounts from text                             |
-| `src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts`                            | Money: cents shown as BRL                                      |
-| `src/features/shared/utils/formatters/{formatInTimeZone,toDate,toDateTime,toTime}.ts`      | Dates and time zones: a UTC time shown in the display zone     |
-| `src/features/shared/utils/regex/{brlRegexp,cnjRegexp,cpfRegexp,cnpjRegexp,dateRegexp}.ts` | Input validation: amounts, process and document numbers, dates |
-| `src/features/shared/schemas/primitives.ts`                                                | Input validation: the form schemas                             |
-
-An app adds the rules of its own domain to this table and to `SENSITIVE_MODULES` in the same PR.
-
-## 3. How each rule is met
+## 2. How each rule is met
 
 | Rule       | Mechanism                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,9 +23,8 @@ An app adds the rules of its own domain to this table and to `SENSITIVE_MODULES`
 | Session    | — The boilerplate has no sign-in. An app that adds one builds the session through MSW: a login handler in `src/services/<auth>/mocks/handlers.ts` returns a made-up token and user, and `app` gets a `signIn(role)` that uses the screen against it.                                                                                                                                                                                                                                                                            |
 | Retries    | Zero: `retries: 0` in `playwright.config.ts` and `retry: 0` in `vitest.config.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Parallel   | `fullyParallel: true` in Playwright; Vitest runs files in parallel, each in its own environment. No test shares state, because every state lives in the browser context, the `jsdom` of the file or the stateless mock API.                                                                                                                                                                                                                                                                                                     |
-| Coverage   | `thresholds` in `vitest.config.ts`: 90% lines and branches, per file, for each path in section 2. `pnpm test:coverage` fails below them.                                                                                                                                                                                                                                                                                                                                                                                        |
 
-## 4. The test app
+## 3. The test app
 
 `src/tests/e2e/app.ts` exports `test` and `expect`. Every journey imports them from `@/tests/e2e/app`, never from `@playwright/test`. The fixture `app` runs for every test (`auto: true`).
 
@@ -61,147 +38,27 @@ An app adds the rules of its own domain to this table and to `SENSITIVE_MODULES`
 - **`src/tests/fixtures/api.ts`:** `API_URL`, the API base URL of the journeys.
 - **`src/tests/fixtures/retry.ts`:** `settle(call)`, which runs a retrying call to its end on fake timers, and `gapsOf(times)`, the waits between its requests.
 - **`src/tests/fixtures/clock.ts`:** `NOW`, `TIME_ZONE` and `LOCALE`.
-- **`src/tests/fixtures/realDelay.ts`:** `realDelay(ms)`, a wait on the native `setTimeout` captured before fakes, so `clock.spec.ts` can observe real elapsed time without a helper that moves the clock.
+- **`src/tests/fixtures/realDelay.ts`:** `realDelay(ms)`, a wait on the native `setTimeout` captured before fakes, to observe real elapsed time without moving the clock.
 - **`src/tests/setup-clock.ts`:** the Vitest side of the clock. It is not imported by a test.
 
-`src/tests/e2e/app.e2e.ts` tests the fixture itself: the clock and the time zone of the page, and `failWith`. A forbidden host and an unhandled API call fail the test on purpose, so they have no passing test.
-
-## 5. Templates
-
-A journey. It needs no sign-in here; an app with one calls `app.signIn` first.
-
-```ts
-// src/tests/e2e/routes.e2e.ts
-import { expect, test } from "@/tests/e2e/app";
-
-test.describe("Routes", () => {
-	test("/ opens with its heading and no console error", async ({ page }) => {
-		await page.goto("/");
-
-		await expect(
-			page.getByRole("heading", { name: "boilerplate-vite" }),
-		).toBeVisible();
-	});
-});
-```
-
-A journey with a forced API error, for an app that has a `/users` screen.
-
-```ts
-// src/tests/e2e/users.e2e.ts
-import { expect, test } from "@/tests/e2e/app";
-
-test.describe("Users", () => {
-	test("the list shows the error message when the API answers 503", async ({
-		app,
-		page,
-	}) => {
-		await app.failWith({
-			method: "get",
-			path: "users",
-			status: 503,
-			message: "Down for maintenance",
-		});
-		await page.goto("/users");
-
-		await expect(page.getByRole("alert")).toHaveText("Down for maintenance");
-	});
-});
-```
-
-A rule.
-
-```ts
-// src/features/shared/utils/regex/cpfRegexp.spec.ts
-import { describe, expect, test } from "vitest";
-
-import { isValidCPF } from "./cpfRegexp";
-
-describe("isValidCPF", () => {
-	test("a CPF with a wrong check digit is invalid", () => {
-		const input = "741.852.963-56";
-
-		const valid = isValidCPF(input);
-
-		expect(valid).toBe(false);
-	});
-});
-```
-
-A request rule. It checks what the request sends, not only what the mock answers.
-
-```ts
-// src/services/users/requests.spec.ts
-import { HttpResponse, http } from "msw";
-import { setupServer } from "msw/node";
-import {
-	afterAll,
-	afterEach,
-	beforeAll,
-	describe,
-	expect,
-	test,
-	vi,
-} from "vitest";
-
-import { getUsers } from "./requests";
-
-// Node's fetch needs absolute URLs; the browser resolves the default "/api".
-vi.mock("@/config", () => ({
-	AppConfig: { API_URL: `${window.location.origin}/api` },
-}));
-
-const server = setupServer();
-
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
-
-describe("getUsers", () => {
-	test("sends the search as a query parameter when given one", async () => {
-		let query = "";
-		server.use(
-			http.get("*/api/users", ({ request }) => {
-				query = new URL(request.url).search;
-				return HttpResponse.json({ data: [], total: 0 });
-			}),
-		);
-
-		await getUsers({ search: "ada" });
-
-		expect(query).toBe("?search=ada");
-	});
-});
-```
-
-## 6. Journey map
-
-| Journey                                           | Test            | Status |
-| ------------------------------------------------- | --------------- | ------ |
-| Every route opens without errors (the smoke list) | `routes.e2e.ts` | Done   |
-| An unknown address shows the not-found screen     | `errors.e2e.ts` | Done   |
-| A failing route shows an error and recovers       | `errors.e2e.ts` | Done   |
-| A form shows field errors and sends parsed values | `forms.e2e.ts`  | Done   |
-
-The boilerplate has no screen that saves data and no protected route, so there is no other journey and no denied case yet. An app adds a row for each critical flow: sign-in, each form that saves data, each denied access. A new route adds its path to `ROUTES` in `routes.e2e.ts`.
-
-## 7. Commands and CI
+## 4. Commands and CI
 
 | Command              | Runs here                                                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `pnpm test`          | Vitest: every `src/**/*.spec.{ts,tsx}`, in `jsdom`                                                             |
-| `pnpm test:coverage` | The same with the coverage report in `test-artifacts/coverage`, failing below the thresholds                   |
+| `pnpm test:coverage` | The same with a coverage report in `test-artifacts/coverage`                                                   |
 | `pnpm test:e2e`      | Playwright: the flat `src/tests/e2e/*.e2e.ts`, in Chromium, starting its own `pnpm dev`                        |
 | `pnpm check`         | `pnpm standards`, `pnpm lint` (Biome and ESLint), `pnpm type-check` and `pnpm test`; the pre-push hook runs it |
 
-CI has two jobs on every PR. The first runs `pnpm standards`, `pnpm type-check`, `pnpm lint`, `pnpm test:coverage` and `pnpm build`. The second installs Chromium and runs `pnpm test:e2e`, and uploads `test-artifacts/playwright` when it fails.
+CI has two jobs on every PR. The first runs `pnpm standards`, `pnpm type-check`, `pnpm lint`, `pnpm test` and `pnpm build`. The second installs Chromium and runs `pnpm test:e2e`, and uploads `test-artifacts/playwright` when it fails.
 
-## 8. Enforcement
+## 5. Enforcement
 
-Section 11 of `testing.md`, item by item:
+What tools check of `testing.md`:
 
 | Item                                      | Where it is enforced                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test files of 200 lines at most           | `max-lines` in `standards/eslint.tests.mjs`, 200 lines without blank lines and comments. The files that were longer are listed in `eslint.config.mjs`, a list that only shrinks.                                                                                                                                                                                                       |
 | `test`, not `it`                          | `vitest/consistent-test-it` on `*.spec.ts`. Playwright has only `test`.                                                                                                                                                                                                                                                                                                                |
 | Lowercase titles without the banned words | `vitest/valid-title` and `vitest/prefer-lowercase-title` on `*.spec.ts`; `playwright/valid-title` and `playwright/prefer-lowercase-title` on `*.e2e.ts`. `describe` is exempt from lowercase.                                                                                                                                                                                          |
 | No focused tests                          | `vitest/no-focused-tests`, `playwright/no-focused-test`, and `forbidOnly: true` in `playwright.config.ts`.                                                                                                                                                                                                                                                                             |
@@ -213,11 +70,10 @@ Section 11 of `testing.md`, item by item:
 | No globals                                | Vitest: `globals: false`, and `tsconfig.app.json` doesn't load the Vitest global types. Playwright has none.                                                                                                                                                                                                                                                                           |
 | Never retries                             | `retry: 0` in `vitest.config.ts`, `retries: 0` in `playwright.config.ts`.                                                                                                                                                                                                                                                                                                              |
 | Runs in `TIME_ZONE`                       | Vitest: `env: { TZ }`, checked by `src/tests/fixtures/clock.spec.ts`. Playwright: `process.env.TZ` and `timezoneId`.                                                                                                                                                                                                                                                                   |
-| The coverage thresholds                   | `thresholds` built from `SENSITIVE_MODULES` in `vitest.config.ts`, 90% lines and branches, `perFile: true`.                                                                                                                                                                                                                                                                            |
 
-## 9. Not in place yet
+## 6. Not in place yet
 
-- **Sign-in and sessions:** the boilerplate has none, so there is no `signIn` in the app fixture and no denied-case journey. An app adds both with its first protected route.
+- **Sign-in and sessions:** the boilerplate has none, so there is no `signIn` in the app fixture. An app adds both with its first protected route.
 - **Swapping a success response per test:** `app.failWith` forces errors only. A journey that needs another success body has no hook yet.
 - **Hosts as IP literals:** `--host-resolver-rules` maps host names; a request to an IP literal (`http://203.0.113.5/`) may bypass it, so a journey that must stay offline doesn't rely on it for those.
 - **Other browsers:** `--host-resolver-rules` is a Chromium flag, and the Firefox and WebKit projects are commented out in `playwright.config.ts`. Enabling one needs another way to block the network.
