@@ -10,6 +10,8 @@ const SENSITIVE_MODULES = [
 	"src/config/config.ts",
 	"src/lib/apiResponse.ts",
 	"src/lib/http.ts",
+	"src/lib/startApp.ts",
+	"src/mocks/apiUrl.ts",
 	"src/services/users/requests.ts",
 	"src/features/shared/utils/storage/storedValue.ts",
 	"src/features/shared/utils/parser/*.ts",

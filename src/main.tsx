@@ -2,6 +2,8 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { AppConfig } from "@/config";
+import { startApp } from "@/lib/startApp";
 import { Providers } from "@/providers";
 
 import { routeTree } from "./routeTree.gen";
@@ -15,24 +17,25 @@ declare module "@tanstack/react-router" {
 	}
 }
 
-const enableMocking = async (): Promise<void> => {
-	if (!import.meta.env.DEV) return;
+const root = document.getElementById("root")!;
 
-	const { startWorker } = await import("@/mocks/browser");
-
-	await startWorker();
-};
-
-enableMocking()
-	.catch((error: unknown) => {
-		console.error("[MSW] Mocking disabled:", error);
-	})
-	.finally(() => {
-		createRoot(document.getElementById("root")!).render(
+void startApp({
+	root,
+	// `DEV` is written out here so a build drops the mock code.
+	startMocks:
+		import.meta.env.DEV && AppConfig.ENABLE_MOCKS
+			? async () => {
+					const { startWorker } = await import("@/mocks/browser");
+					await startWorker();
+				}
+			: undefined,
+	render: () => {
+		createRoot(root).render(
 			<StrictMode>
 				<Providers>
 					<RouterProvider router={router} />
 				</Providers>
 			</StrictMode>,
 		);
-	});
+	},
+});

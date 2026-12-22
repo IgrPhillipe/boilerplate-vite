@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { API_URL } from "./src/tests/fixtures/api.ts";
 import { LOCALE, TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 
 // The runner's own Node process, next to the browser's `timezoneId` below.
@@ -41,8 +42,9 @@ export default defineConfig({
 	webServer: {
 		command: "pnpm dev",
 		url: "http://localhost:5173",
-		reuseExistingServer: !process.env.CI,
+		// A dev server already running has the developer's .env, not this `env`.
+		reuseExistingServer: false,
 		// Journeys use the mock API: a developer's .env can't point them at a real one.
-		env: { VITE_API_URL: "/api", TZ: TIME_ZONE },
+		env: { VITE_API_URL: API_URL, VITE_ENABLE_MOCKS: "on", TZ: TIME_ZONE },
 	},
 });
