@@ -8,6 +8,7 @@ import { TIME_ZONE } from "./src/tests/fixtures/clock.ts";
 // line and branch coverage, file by file; add the path of every new sensitive module here.
 const SENSITIVE_MODULES = [
 	"src/config/config.ts",
+	"src/lib/apiResponse.ts",
 	"src/lib/http.ts",
 	"src/services/users/requests.ts",
 	"src/features/shared/utils/storage/storedValue.ts",

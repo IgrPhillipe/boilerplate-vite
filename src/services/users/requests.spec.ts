@@ -1,3 +1,4 @@
+import { HTTPError } from "ky";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import {
@@ -10,7 +11,9 @@ import {
 	vi,
 } from "vitest";
 
-import { makeUser } from "@/services/users/mocks/factories";
+import { ApiResponseError } from "@/lib/apiResponse";
+import { queryClient } from "@/lib/queryClient";
+import { makeUser, makeUserList } from "@/services/users/mocks/factories";
 import { userHandlers } from "@/services/users/mocks/handlers";
 
 import {
@@ -67,7 +70,11 @@ const recordRequest = (
 
 describe("getUsers", () => {
 	test("sends page, limit and search as query parameters when given params", async () => {
-		const sent = recordRequest("get", "*/api/users");
+		const sent = recordRequest(
+			"get",
+			"*/api/users",
+			HttpResponse.json(makeUserList()),
+		);
 
 		await getUsers({ page: 2, limit: 5, search: "ada" });
 
@@ -75,7 +82,11 @@ describe("getUsers", () => {
 	});
 
 	test("sends no query when called without params", async () => {
-		const sent = recordRequest("get", "*/api/users");
+		const sent = recordRequest(
+			"get",
+			"*/api/users",
+			HttpResponse.json(makeUserList()),
+		);
 
 		await getUsers();
 
@@ -148,5 +159,89 @@ describe("deleteUser", () => {
 
 		await expect(deletion).resolves.toBeUndefined();
 		expect(sent).toMatchObject({ method: "DELETE", path: "/api/users/user-1" });
+	});
+});
+
+const SECRET = "secret-value-from-the-api";
+
+/** All an error holds, as text. */
+const everythingOn = (error: unknown) => {
+	const { message, stack, cause } = error as Error;
+	return [message, stack, String(cause), JSON.stringify(error)].join("\n");
+};
+
+describe("an answer outside the schema", () => {
+	test.each([
+		{
+			call: "getUsers",
+			method: "get",
+			path: "*/api/users",
+			send: () => getUsers({ search: "ada" }),
+			endpoint: "GET users",
+		},
+		{
+			call: "getUser",
+			method: "get",
+			path: "*/api/users/:id",
+			send: () => getUser("user-7"),
+			endpoint: "GET users/user-7",
+		},
+		{
+			call: "createUser",
+			method: "post",
+			path: "*/api/users",
+			send: () => createUser({ email: "a@example.com", password: "fake" }),
+			endpoint: "POST users",
+		},
+		{
+			call: "updateUser",
+			method: "put",
+			path: "*/api/users/:id",
+			send: () => updateUser({ id: "user-7", data: { name: "Ada" } }),
+			endpoint: "PUT users/user-7",
+		},
+	] as const)(
+		"$call rejects with an ApiResponseError that names $endpoint and not the data",
+		async ({ method, path, send, endpoint }) => {
+			recordRequest(method, path, HttpResponse.json({ email: SECRET }));
+
+			const error = await send().catch((reason: unknown) => reason);
+
+			expect(error).toBeInstanceOf(ApiResponseError);
+			expect(error).not.toBeInstanceOf(HTTPError);
+			expect(error).toMatchObject({ endpoint });
+			expect(everythingOn(error)).not.toContain(SECRET);
+		},
+	);
+
+	test.each([
+		{ body: "not JSON", response: new HttpResponse(`<html>${SECRET}`) },
+		{ body: "empty", response: new HttpResponse(null, { status: 200 }) },
+	])(
+		"getUser rejects with an ApiResponseError when the body is $body",
+		async ({ response }) => {
+			recordRequest("get", "*/api/users/:id", response);
+
+			const error = await getUser("user-7").catch((reason: unknown) => reason);
+
+			expect(error).toBeInstanceOf(ApiResponseError);
+			expect(everythingOn(error)).not.toContain(SECRET);
+		},
+	);
+
+	test("the request is sent once", async () => {
+		let calls = 0;
+		server.use(
+			http.get("*/api/users", () => {
+				calls += 1;
+				return HttpResponse.json({ data: "nope" });
+			}),
+		);
+
+		await queryClient
+			.fetchQuery({ queryKey: ["users"], queryFn: () => getUsers() })
+			.catch(() => undefined);
+
+		expect(calls).toBe(1);
 	});
 });

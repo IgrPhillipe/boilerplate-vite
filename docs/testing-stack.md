@@ -18,6 +18,7 @@ The list is `SENSITIVE_MODULES` in `vitest.config.ts`. Each path keeps 90% line 
 | Path                                                                                       | Why                                                            |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | `src/config/config.ts`                                                                     | Input validation: environment variables                        |
+| `src/lib/apiResponse.ts`                                                                   | Data sync: an answer outside the schema                        |
 | `src/lib/http.ts`                                                                          | Data sync: the retry policy of every request                   |
 | `src/services/users/requests.ts`                                                           | Data sync: the requests to the API                             |
 | `src/features/shared/utils/storage/storedValue.ts`                                         | Persistence: what the browser keeps                            |
