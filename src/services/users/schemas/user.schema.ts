@@ -3,7 +3,9 @@ import { z } from "zod";
 /** Mirrors `UserDto` in boilerplate-nest. */
 export const userSchema = z.object({
 	id: z.string(),
-	email: z.email(),
+	// Any text, as in `UserDto`: the API accepts addresses `z.email()` refuses,
+	// and one of them would make the whole list fail.
+	email: z.string(),
 	name: z.string().nullable(),
 	role: z.enum(["USER", "ADMIN"]),
 	createdAt: z.string(),

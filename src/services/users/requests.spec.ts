@@ -94,6 +94,20 @@ describe("getUsers", () => {
 	});
 });
 
+describe("an email z.email() refuses", () => {
+	test.each(["josé@example.com", "a!b@example.com"])(
+		"the list loads when a user has the email %s",
+		async (email) => {
+			const list = { data: [makeUser(), makeUser({ email })], total: 2 };
+			recordRequest("get", "*/api/users", HttpResponse.json(list));
+
+			const users = await getUsers();
+
+			expect(users).toEqual(list);
+		},
+	);
+});
+
 describe("getUser", () => {
 	test("reads the user with a GET at its own path", async () => {
 		const sent = recordRequest("get", "*/api/users/:id");
@@ -162,7 +176,9 @@ describe("deleteUser", () => {
 	});
 });
 
-const SECRET = "secret-value-from-the-api";
+// Short, and first in a body that isn't JSON: the parser's message quotes only
+// the start of the body.
+const SECRET = "s3cr3t";
 
 /** All an error holds, as text. */
 const everythingOn = (error: unknown) => {
@@ -215,7 +231,7 @@ describe("an answer outside the schema", () => {
 	);
 
 	test.each([
-		{ body: "not JSON", response: new HttpResponse(`<html>${SECRET}`) },
+		{ body: "not JSON", response: new HttpResponse(SECRET) },
 		{ body: "empty", response: new HttpResponse(null, { status: 200 }) },
 	])(
 		"getUser rejects with an ApiResponseError when the body is $body",
