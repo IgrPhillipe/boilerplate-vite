@@ -5,7 +5,7 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 ## Features
 
 - File-based routing with TanStack Router and automatic route code splitting
-- Per-entity API layer (`example`, `users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
+- Per-entity API layer (`users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
 - MSW mock handlers and factories per service, started automatically in development
 - Environment variables validated with Zod at startup (`src/config/config.ts`)
 - Shared hooks (`useZodForm`, `useLocalStorage`) and formatters, parsers and regexes for Brazilian formats (BRL, CPF/CNPJ, phone, ZIP code)
@@ -36,7 +36,7 @@ pnpm install
 cp .env.example .env
 ```
 
-Then rename the package in `package.json` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
+Then rename the package in `package.json` and replace the `users` service and the `home` feature with your own. To work on the template itself:
 
 ```bash
 git clone git@github.com:IgrPhillipe/boilerplate-vite.git

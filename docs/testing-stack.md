@@ -209,5 +209,4 @@ Section 11 of `testing.md`, item by item:
 - **Sign-in and sessions:** the boilerplate has none, so there is no `signIn` in the app fixture and no denied-case journey. An app adds both with its first protected route.
 - **Swapping a success response per test:** `app.failWith` forces errors only. A journey that needs another success body has no hook yet.
 - **Hosts as IP literals:** `--host-resolver-rules` maps host names; a request to an IP literal (`http://203.0.113.5/`) may bypass it, so a journey that must stay offline doesn't rely on it for those.
-- **`src/services/example/requests.ts`:** not on the sensitive list and has no spec: it is a placeholder planned for removal in phase 3.
 - **Other browsers:** `--host-resolver-rules` is a Chromium flag, and the Firefox and WebKit projects are commented out in `playwright.config.ts`. Enabling one needs another way to block the network.
