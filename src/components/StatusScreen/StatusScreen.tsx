@@ -39,7 +39,8 @@ export const StatusScreen = ({
 			<div className="flex flex-wrap justify-center gap-2">
 				{children}
 				<Link
-					to="/" // `cn` lets the variant's border win over the transparent one.
+					to="/"
+					// `cn` lets the variant's border win over the transparent one.
 					className={cn(buttonVariants({ variant: "outline" }))}
 				>
 					Go to home
