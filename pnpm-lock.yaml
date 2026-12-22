@@ -224,9 +224,6 @@ importers:
       react-hook-form:
         specifier: ^7.93.0
         version: 7.93.0(@types/react@19.3.4)(react@19.3.1)
-      shadcn:
-        specifier: ^4.24.1
-        version: 4.24.1(supports-color@7.2.0)
       tailwind-merge:
         specifier: ^3.7.3
         version: 3.7.3
@@ -315,6 +312,9 @@ importers:
       msw:
         specifier: ^3.0.11
         version: 3.0.11(@types/node@26.6.12)(graphql@16.15.0)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
+      shadcn:
+        specifier: ^4.24.1
+        version: 4.24.1(supports-color@7.2.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3

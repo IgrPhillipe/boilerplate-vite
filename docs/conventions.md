@@ -10,7 +10,6 @@ Stack: React 19 + Vite + TanStack Router + TanStack Query + Zustand + Zod + reac
 
 ```
 src/
-├── assets/
 ├── components/
 │   ├── ui/                 # shadcn/ui on Base UI (style base-nova) — kebab-case, no own folder
 │   └── <ComponentName>/    # shared components — PascalCase folder + barrel
@@ -22,9 +21,10 @@ src/
 ├── mocks/                  # MSW worker (browser.ts), handler list, mock URLs, failures for journeys
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
+├── routerOptions.ts        # router options shared with the test harness
 ├── services/               # API requests + hooks, organized per entity
 ├── styles/                 # index.css + CSS variables
-└── tests/                  # e2e/ (Playwright journeys) + fixtures/ — see docs/testing.md
+└── tests/                  # e2e/ (journeys), harness/ and fixtures/ — see docs/testing.md
 ```
 
 Project docs live in `docs/` at the repository root.
@@ -195,7 +195,7 @@ src/services/<name>/hooks/
 | Type                  | Tool                                       | Location                    |
 | --------------------- | ------------------------------------------ | --------------------------- |
 | Server (cache)        | TanStack Query hooks                       | `services/<entity>/hooks/`  |
-| Global client         | Zustand `useAppStore`                      | `features/shared/store/`    |
+| Global client         | Zustand (no store ships)                   | `features/shared/store/`    |
 | Feature-scoped global | Zustand slice                              | `features/<feature>/store/` |
 | Local simple          | `useState`                                 | inline in component         |
 | Local persisted       | `useLocalStorage` from `@/features/shared` | inline or dedicated hook    |

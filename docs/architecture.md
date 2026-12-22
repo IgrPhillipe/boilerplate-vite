@@ -22,7 +22,7 @@ Overview of the architectural decisions for this boilerplate.
 ├─────────────────────────────────┤
 │           config/               │  Validated env vars (Zod)
 ├─────────────────────────────────┤
-│     assets/ · styles/           │  Static files · global CSS (Tailwind 4 + CSS variables)
+│           styles/               │  Global CSS (Tailwind 4 + CSS variables)
 └─────────────────────────────────┘
 ```
 
@@ -41,6 +41,8 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 - Each file exports `Route = createFileRoute(...)`
 - `routeTree.gen.ts` is auto-generated — never edit manually
 - `__root.tsx` renders `<Outlet />` only; global providers live in `main.tsx`
+- The router context holds the `queryClient`, so a loader calls `context.queryClient.fetchQuery(...)`: it answers from the cache while the data is fresh and calls the API once it is stale. `ensureQueryData` returns cached data of any age
+- `src/routerOptions.ts` holds every option but the routes. A hovered or focused link preloads its route (`defaultPreload: "intent"`), and the router keeps no preload result of its own (`defaultPreloadStaleTime: 0`), so React Query decides what is fresh
 - File names: kebab-case, with TanStack's tokens (`about-us.tsx`, `posts.$postId.tsx`); see `docs/conventions.md`, "Files and folders"
 
 ```
@@ -48,6 +50,14 @@ routes/
 ├── __root.tsx       # root layout — <Outlet /> only
 └── index.tsx        # route "/" — imports pages from @/features/<feature>
 ```
+
+A route that throws shows `components/RouteError`, and an unknown address shows `components/NotFound`; a route may set its own `errorComponent` or `notFoundComponent`. Both screens focus their heading and link home. The error screen never shows the error, which may carry personal data: React logs it to the console. Its "Try again" resets the failed queries and runs the loaders again.
+
+---
+
+## Colors
+
+`styles/index.css` holds the shadcn/ui variables, light in `:root` and dark under `@media (prefers-color-scheme: dark)`: the operating system picks the scheme, and the `dark:` utilities follow the same query. There is no `.dark` class. An app that adds a theme switch moves the dark variables to `.dark`, with `color-scheme: dark` next to them and `color-scheme: light` in `:root`, and declares `@custom-variant dark (&:is(.dark *));`.
 
 ---
 
@@ -149,13 +159,15 @@ providers/
 
 ## State
 
-| Type                  | Tool                    | Location                    |
-| --------------------- | ----------------------- | --------------------------- |
-| Server / cache        | TanStack Query          | `services/<entity>/hooks/`  |
-| Global client-side    | Zustand (`useAppStore`) | `features/shared/store/`    |
-| Feature-scoped global | Zustand slice           | `features/<feature>/store/` |
-| Local component       | `useState`              | inline                      |
-| Local persisted       | `useLocalStorage`       | `features/shared/hooks/`    |
+| Type                  | Tool              | Location                    |
+| --------------------- | ----------------- | --------------------------- |
+| Server / cache        | TanStack Query    | `services/<entity>/hooks/`  |
+| Global client-side    | Zustand           | `features/shared/store/`    |
+| Feature-scoped global | Zustand slice     | `features/<feature>/store/` |
+| Local component       | `useState`        | inline                      |
+| Local persisted       | `useLocalStorage` | `features/shared/hooks/`    |
+
+Zustand is installed for the two global rows; the boilerplate ships no store.
 
 ---
 
@@ -192,6 +204,7 @@ src/
 ├── **/<file>.spec.ts   # rule tests (Vitest), next to the source they test
 └── tests/
     ├── e2e/            # journeys (Playwright): app.ts fixture + <area>.e2e.ts, flat
+    ├── harness/        # a page for journeys the app has no screen for; never built
     └── fixtures/       # shared fixtures and builders (clock, data)
 ```
 
