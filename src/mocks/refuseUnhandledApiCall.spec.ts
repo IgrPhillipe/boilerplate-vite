@@ -45,4 +45,14 @@ describe("refuseUnhandledApiCall", () => {
 
 		await expect(request).rejects.toThrow("fetch failed");
 	});
+
+	test("a WebSocket connection is let through", () => {
+		type Unhandled = Parameters<typeof refuseUnhandledApiCall>[0];
+		const defaults = { warn: vi.fn(), error: vi.fn() };
+		const frame = { protocol: "ws" } as unknown as Unhandled["frame"];
+
+		void refuseUnhandledApiCall({ frame, defaults });
+
+		expect(defaults.error).not.toHaveBeenCalled();
+	});
 });
