@@ -5,157 +5,132 @@ import {
 	REQUIRED_CNPJ,
 	REQUIRED_CPF,
 	REQUIRED_CPF_CNPJ,
+	REQUIRED_EMAIL,
 	REQUIRED_ERROR,
+	REQUIRED_NUMBER,
 	REQUIRED_PHONE,
 	REQUIRED_RG,
+	REQUIRED_URL,
 } from "./constants";
 import {
 	cepSchema,
 	cnpjSchema,
 	cpfCnpjSchema,
 	cpfSchema,
+	dateFieldSchema,
 	emailSchema,
+	integerFieldSchema,
+	numberFieldSchema,
+	optionalIntegerFieldSchema,
+	optionalNumberFieldSchema,
 	optionalTextFieldSchema,
 	phoneSchema,
 	rgSchema,
 	textFieldSchema,
+	urlSchema,
 } from "./primitives";
 
-const CPF = "741.852.963-55";
-const CNPJ = "47.385.216/0001-86";
+const VALID_CPF = "741.852.963-55";
+const VALID_CNPJ = "47.385.216/0001-86";
 
-describe("cpfSchema", () => {
-	test("accepts a CPF with the right check digits, trimmed", () => {
-		const result = cpfSchema.safeParse(` ${CPF} `);
+describe("schemas", () => {
+	test.each([
+		[
+			"urlSchema",
+			urlSchema,
+			"https://example.test/a",
+			"https://example.test/a",
+		],
+		["emailSchema", emailSchema, "  Ana@Example.Test ", "ana@example.test"],
+		["textFieldSchema", textFieldSchema, "  Ana  ", "Ana"],
+		["optionalTextFieldSchema", optionalTextFieldSchema, "  ", undefined],
+		["optionalTextFieldSchema", optionalTextFieldSchema, " Ana ", "Ana"],
+		["optionalTextFieldSchema", optionalTextFieldSchema, undefined, undefined],
+		["rgSchema", rgSchema, "12.345.678", "12345678"],
+		["rgSchema", rgSchema, "12.345.678-9", "123456789"],
+		["rgSchema", rgSchema, "12.345.678-x", "12345678X"],
+		["rgSchema", rgSchema, "12345678X", "12345678X"],
+		["rgSchema", rgSchema, "MG-12.345.678", "MG12345678"],
+		["rgSchema", rgSchema, "M-1.234.567", "M1234567"],
+		["rgSchema", rgSchema, "1.234.567", "1234567"],
+		["rgSchema", rgSchema, "741.852.963-55", "74185296355"],
+		["urlSchema", urlSchema, "http://localhost:3000", "http://localhost:3000"],
+		["cpfSchema", cpfSchema, ` ${VALID_CPF} `, VALID_CPF],
+		["cpfSchema", cpfSchema, "74185296355", "74185296355"],
+		["cnpjSchema", cnpjSchema, "12.abc.345/01de-35", "12.ABC.345/01DE-35"],
+		["cpfCnpjSchema", cpfCnpjSchema, "74185296355", "74185296355"],
+		["cpfCnpjSchema", cpfCnpjSchema, "47385216000186", "47385216000186"],
+		["cpfCnpjSchema", cpfCnpjSchema, "12abc34501de35", "12ABC34501DE35"],
+		["cnpjSchema", cnpjSchema, ` ${VALID_CNPJ} `, VALID_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, VALID_CPF, VALID_CPF],
+		["cpfCnpjSchema", cpfCnpjSchema, VALID_CNPJ, VALID_CNPJ],
+		["cepSchema", cepSchema, "01310-100", "01310-100"],
+		["phoneSchema", phoneSchema, "(11) 91234-5678", "(11) 91234-5678"],
+		["phoneSchema", phoneSchema, "1134567890", "1134567890"],
+		["integerFieldSchema", integerFieldSchema, 3, 3],
+		["numberFieldSchema", numberFieldSchema, 1.5, 1.5],
+		[
+			"optionalNumberFieldSchema",
+			optionalNumberFieldSchema,
+			undefined,
+			undefined,
+		],
+		["optionalIntegerFieldSchema", optionalIntegerFieldSchema, 2, 2],
+	])("%s accepts %j and gives %j", (_name, schema, input, expected) => {
+		const result = schema.safeParse(input);
 
-		expect(result.success).toBe(true);
+		expect(result.data).toEqual(expected);
 	});
 
 	test.each([
-		{ input: "741.852.963-56", reason: "a wrong check digit" },
-		{ input: "", reason: "an empty string" },
-	])("rejects $reason with the CPF message", ({ input }) => {
-		const result = cpfSchema.safeParse(input);
+		["urlSchema", urlSchema, "not a url", REQUIRED_URL],
+		["emailSchema", emailSchema, "ana@", REQUIRED_EMAIL],
+		["textFieldSchema", textFieldSchema, "   ", REQUIRED_ERROR],
+		["rgSchema", rgSchema, "123", REQUIRED_RG],
+		["urlSchema", urlSchema, "javascript:alert(1)", REQUIRED_URL],
+		["urlSchema", urlSchema, "data:text/html,a", REQUIRED_URL],
+		["urlSchema", urlSchema, "ftp://example.test/a", REQUIRED_URL],
+		["urlSchema", urlSchema, "mailto:ana@example.test", REQUIRED_URL],
+		["rgSchema", rgSchema, "abc12345678", REQUIRED_RG],
+		["rgSchema", rgSchema, "12-345-678", REQUIRED_RG],
+		["rgSchema", rgSchema, "12.34.5678", REQUIRED_RG],
+		["rgSchema", rgSchema, "12.345.678-Z", REQUIRED_RG],
+		["rgSchema", rgSchema, "123456789012345", REQUIRED_RG],
+		["cpfSchema", cpfSchema, "741.852.963-56", REQUIRED_CPF],
+		["cpfSchema", cpfSchema, 949, REQUIRED_ERROR],
+		["cnpjSchema", cnpjSchema, "47.385.216/0001-87", REQUIRED_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "741.852.963-56", REQUIRED_CPF_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "47.385.216/0001-87", REQUIRED_CPF_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "12345", REQUIRED_CPF_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "741.852.96355", REQUIRED_CPF_CNPJ],
+		["cpfCnpjSchema", cpfCnpjSchema, "12ABC34501DE36", REQUIRED_CPF_CNPJ],
+		["cepSchema", cepSchema, "0131-100", REQUIRED_CEP],
+		["phoneSchema", phoneSchema, "123", REQUIRED_PHONE],
+		["phoneSchema", phoneSchema, "123456789012", REQUIRED_PHONE],
+		["integerFieldSchema", integerFieldSchema, 1.5, REQUIRED_NUMBER],
+		["numberFieldSchema", numberFieldSchema, "1", REQUIRED_ERROR],
+		["dateFieldSchema", dateFieldSchema, "2026-01-15", REQUIRED_ERROR],
+		[
+			"optionalIntegerFieldSchema",
+			optionalIntegerFieldSchema,
+			1.5,
+			REQUIRED_NUMBER,
+		],
+	])("%s refuses %j with the message %j", (_name, schema, input, message) => {
+		const result = schema.safeParse(input);
 
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_CPF);
+		expect(result.error?.issues[0]?.message).toBe(message);
 	});
 
-	test("rejects a number with the required message when it isn't text", () => {
-		const result = cpfSchema.safeParse(949);
+	test("a missing text field gives the required message", () => {
+		const result = textFieldSchema.safeParse(undefined);
 
 		expect(result.error?.issues[0]?.message).toBe(REQUIRED_ERROR);
 	});
-});
 
-describe("cnpjSchema", () => {
-	test("accepts a CNPJ with the right check digits", () => {
-		const result = cnpjSchema.safeParse(CNPJ);
+	test("a date field accepts a Date", () => {
+		const result = dateFieldSchema.safeParse(new Date());
 
 		expect(result.success).toBe(true);
-	});
-
-	test("rejects a wrong check digit with the CNPJ message", () => {
-		const result = cnpjSchema.safeParse("47.385.216/0001-87");
-
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_CNPJ);
-	});
-});
-
-describe("cpfCnpjSchema", () => {
-	test.each([
-		{ document: "a CPF", input: CPF },
-		{ document: "a CNPJ", input: CNPJ },
-	])("accepts $document", ({ input }) => {
-		const result = cpfCnpjSchema.safeParse(input);
-
-		expect(result.success).toBe(true);
-	});
-
-	test.each([
-		{ reason: "a CPF with a wrong digit", input: "741.852.963-56" },
-		{ reason: "a CNPJ with a wrong digit", input: "47.385.216/0001-87" },
-		{ reason: "a number of digits that is neither", input: "1234" },
-	])("rejects $reason with the CPF/CNPJ message", ({ input }) => {
-		const result = cpfCnpjSchema.safeParse(input);
-
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_CPF_CNPJ);
-	});
-});
-
-describe("rgSchema", () => {
-	test("keeps only the 8 digits when the RG is written with punctuation", () => {
-		const result = rgSchema.safeParse("12.345.678");
-
-		expect(result.data).toBe("12345678");
-	});
-
-	test("rejects an RG that doesn't have 8 digits with the RG message", () => {
-		const result = rgSchema.safeParse("1234567");
-
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_RG);
-	});
-});
-
-describe("cepSchema", () => {
-	test("accepts a CEP with or without the dash", () => {
-		const result = cepSchema.safeParse("01310-100");
-
-		expect(result.success).toBe(true);
-	});
-
-	test("rejects a CEP with fewer than 8 digits with the CEP message", () => {
-		const result = cepSchema.safeParse("0131-100");
-
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_CEP);
-	});
-});
-
-describe("phoneSchema", () => {
-	test.each(["(11) 3333-4444", "(11) 93333-4444"])(
-		"accepts %s with 10 or 11 digits",
-		(input) => {
-			const result = phoneSchema.safeParse(input);
-
-			expect(result.success).toBe(true);
-		},
-	);
-
-	test.each(["(11) 3333-444", "(11) 93333-44445"])(
-		"rejects %s with the phone message when the digits are 9 or 12",
-		(input) => {
-			const result = phoneSchema.safeParse(input);
-
-			expect(result.error?.issues[0]?.message).toBe(REQUIRED_PHONE);
-		},
-	);
-});
-
-describe("emailSchema", () => {
-	test("lowercases and trims an e-mail when it's valid", () => {
-		const result = emailSchema.safeParse("  Ada@Example.COM ");
-
-		expect(result.data).toBe("ada@example.com");
-	});
-});
-
-describe("textFieldSchema", () => {
-	test("rejects text that is only spaces with the required message", () => {
-		const result = textFieldSchema.safeParse("   ");
-
-		expect(result.error?.issues[0]?.message).toBe(REQUIRED_ERROR);
-	});
-});
-
-describe("optionalTextFieldSchema", () => {
-	test("turns an empty string into undefined", () => {
-		const result = optionalTextFieldSchema.safeParse("  ");
-
-		expect(result.data).toBeUndefined();
-	});
-
-	test("keeps trimmed text when there is some", () => {
-		const result = optionalTextFieldSchema.safeParse(" note ");
-
-		expect(result.data).toBe("note");
 	});
 });
