@@ -6,6 +6,15 @@ const envSchema = z.object({
 		.trim()
 		.default("")
 		.transform((value) => value || "/api"),
+	VITE_ENABLE_MOCKS: z
+		.string({ error: "VITE_ENABLE_MOCKS must be a string" })
+		.trim()
+		.default("")
+		.pipe(
+			z.enum(["", "on", "off"], {
+				error: 'VITE_ENABLE_MOCKS must be "on" or "off"',
+			}),
+		),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -27,4 +36,6 @@ const env = parseEnv(import.meta.env);
 
 export const AppConfig = {
 	API_URL: env.VITE_API_URL,
+	/** Whether MSW answers the API; only `pnpm dev` acts on it (`main.tsx`). */
+	ENABLE_MOCKS: env.VITE_ENABLE_MOCKS === "on",
 };

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { parseEnv } from "./config";
 
@@ -29,5 +29,36 @@ describe("parseEnv", () => {
 		const parse = () => parseEnv(source);
 
 		expect(parse).toThrow(/VITE_API_URL/);
+	});
+});
+
+describe("AppConfig.ENABLE_MOCKS", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	test.each([
+		{ value: "", enabled: false },
+		{ value: "off", enabled: false },
+		{ value: "on", enabled: true },
+		{ value: " on ", enabled: true },
+	])(
+		'mocking is $enabled when VITE_ENABLE_MOCKS is "$value"',
+		async ({ value, enabled }) => {
+			vi.stubEnv("VITE_ENABLE_MOCKS", value);
+			vi.resetModules();
+
+			const { AppConfig } = await import("./config");
+
+			expect(AppConfig.ENABLE_MOCKS).toBe(enabled);
+		},
+	);
+
+	test("parsing fails when VITE_ENABLE_MOCKS is another word", () => {
+		const source = { VITE_ENABLE_MOCKS: "true" };
+
+		const parse = () => parseEnv(source);
+
+		expect(parse).toThrow(/VITE_ENABLE_MOCKS must be "on" or "off"/);
 	});
 });

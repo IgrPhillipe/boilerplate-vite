@@ -59,26 +59,41 @@ describe("validMockFailures", () => {
 
 describe("failureUrl", () => {
 	test("matches a URL with the parameter filled in when the path has a :param", () => {
-		const url = failureUrl(failure({ path: "users/:id" }));
+		const url = failureUrl(failure({ path: "users/:id" }), { apiUrl: "/api" });
 
 		expect(url.test("http://localhost:5173/api/users/42")).toBe(true);
 	});
 
 	test("matches the URL with a query when the path is exact", () => {
-		const url = failureUrl(failure());
+		const url = failureUrl(failure(), { apiUrl: "/api" });
 
 		expect(url.test("http://localhost:5173/api/users?page=2")).toBe(true);
 	});
 
 	test("doesn't match a URL that only matches when the path's dot is a wildcard", () => {
-		const url = failureUrl(failure({ path: "users.json" }));
+		const url = failureUrl(failure({ path: "users.json" }), { apiUrl: "/api" });
 
 		expect(url.test("http://localhost:5173/api/usersxjson")).toBe(false);
 	});
 
 	test("matches the literal URL when the path has regex characters", () => {
-		const url = failureUrl(failure({ path: "users.json" }));
+		const url = failureUrl(failure({ path: "users.json" }), { apiUrl: "/api" });
 
 		expect(url.test("http://localhost:5173/api/users.json")).toBe(true);
+	});
+});
+
+describe("failureUrl under an absolute API URL", () => {
+	test.each([
+		{ url: "https://api.example.test:8443/v1/users", matches: true },
+		{ url: "https://api.example.test:8443/api/users", matches: false },
+		{ url: "https://other.example.test/v1/users", matches: false },
+		{ url: "https://apiXexample.test:8443/v1/users", matches: false },
+	])("says $matches for $url", ({ url, matches }) => {
+		const pattern = failureUrl(failure(), {
+			apiUrl: "https://api.example.test:8443/v1/",
+		});
+
+		expect(pattern.test(url)).toBe(matches);
 	});
 });

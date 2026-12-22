@@ -5,8 +5,9 @@ Starter template for React single-page apps. It ships an opinionated stack with 
 ## Features
 
 - File-based routing with TanStack Router and automatic route code splitting
-- Per-entity API layer (`example`, `users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
-- MSW mock handlers and factories per service, started automatically in development
+- Per-entity API layer (`users`) with a ky HTTP client, TanStack Query hooks, query keys and Zod schemas
+- MSW mock handlers and factories per service, on in development with `VITE_ENABLE_MOCKS=on`
+- One retry layer (ky, GETs only) and every API answer checked against its Zod schema
 - Environment variables validated with Zod at startup (`src/config/config.ts`)
 - Shared hooks (`useZodForm`, `useLocalStorage`) and formatters, parsers and regexes for Brazilian formats (BRL, CPF/CNPJ, phone, ZIP code)
 
@@ -36,7 +37,7 @@ pnpm install
 cp .env.example .env
 ```
 
-Then rename the package in `package.json` and replace the `example` and `users` services and the `home` feature with your own. To work on the template itself:
+Then rename the package in `package.json` and replace the `users` service and the `home` feature with your own. To work on the template itself:
 
 ```bash
 git clone git@github.com:IgrPhillipe/boilerplate-vite.git
@@ -45,7 +46,11 @@ pnpm install
 cp .env.example .env
 ```
 
-`VITE_API_URL` sets the API base URL (defaults to `/api`).
+The variables, all optional (`.env.example`):
+
+- `VITE_API_URL`: the API base URL (defaults to `/api`).
+- `VITE_ENABLE_MOCKS`: `on` answers the API with the MSW mocks in `pnpm dev`; `off` or unset calls the real API.
+- `API_PROXY_TARGET`: where the dev server sends `/api/...` with mocks off (defaults to `http://localhost:3001`, where `boilerplate-nest` listens). The `/api` is stripped, so add it to the target if your API has that prefix.
 
 ### Running
 
@@ -81,6 +86,19 @@ docs/              Architecture, coding conventions and the test standard
 ```
 
 See [docs/architecture.md](docs/architecture.md) for layers and data flow, [docs/conventions.md](docs/conventions.md) for naming and file patterns, and [docs/testing.md](docs/testing.md) for the test standard and [docs/testing-stack.md](docs/testing-stack.md) for how this repository meets it.
+
+## Deploy
+
+`pnpm build` writes a static site to `dist/`, which any static host can serve. There is no server of its own.
+
+- **SPA fallback:** routes exist only in the browser, so the host must answer any path that isn't a file with `index.html` (and status 200). Without it, reloading `/users` is a 404.
+- **Build-time variables:** the `VITE_*` values are written into the bundle when it is built. Set them in the build environment; changing one means building again. They are public, so never put a secret in one.
+- **Reaching the API:** the dev server's proxy doesn't exist in production. Either
+  - keep `VITE_API_URL=/api` and have the host rewrite `/api/...` to the API (stripping `/api` unless the API has that prefix), before the SPA fallback, which keeps the calls same-origin; or
+  - set `VITE_API_URL` to the API's absolute URL and allow the app's origin in the API's CORS settings.
+- **Mocks:** a production build never mocks, whatever `VITE_ENABLE_MOCKS` says.
+
+`pnpm preview` serves `dist/` locally, with the fallback and the same `/api` proxy as `pnpm dev`.
 
 ## Maintaining this template
 

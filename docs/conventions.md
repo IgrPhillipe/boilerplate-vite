@@ -18,8 +18,8 @@ src/
 ├── features/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
-├── lib/                    # http.ts, queryClient.ts, utils.ts, dayjs.ts
-├── mocks/                  # MSW worker (browser.ts), handler list, failures for journeys
+├── lib/                    # http.ts, apiResponse.ts, queryClient.ts, startApp.ts, utils.ts, dayjs.ts
+├── mocks/                  # MSW worker (browser.ts), handler list, mock URLs, failures for journeys
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
 ├── services/               # API requests + hooks, organized per entity
@@ -204,7 +204,10 @@ src/services/<name>/hooks/
 
 ## HTTP Client
 
-`http` instance exported from `@/lib/http` (ky). Never import ky directly.
+`http` instance exported from `@/lib/http` (ky). Never import ky directly outside `lib/`.
+
+- **One retry layer:** ky sends a GET twice more on a network error and on 408, 429, 500, 502, 503 and 504, after `Retry-After` (at most 5 s) or its own backoff. Nothing else is retried, and React Query retries neither queries nor mutations: don't set `retry` on a hook or on a call.
+- **Every answer with a body is parsed:** a request function returns `parseResponse(http.get(path), { endpoint, schema })` from `@/lib/apiResponse`, never `.json<Type>()`. An answer outside the schema, or one that isn't JSON, rejects with `ApiResponseError`: it carries `endpoint` and nothing of the answer. A screen tells it apart from ky's `HTTPError` with `instanceof`.
 
 ---
 
@@ -224,15 +227,17 @@ Rule tests are only for the sensitive list (auth and permissions, persistence, m
 
 ## Environment Variables
 
-Validated in `src/config/config.ts` with Zod. Import via `@/config` — never `import.meta.env` directly. The one exception is Vite's built-in `import.meta.env.DEV` in `main.tsx`, which starts MSW only in development.
+Validated in `src/config/config.ts` with Zod. Import via `@/config` — never `import.meta.env` directly. The one exception is Vite's built-in `import.meta.env.DEV` in `main.tsx`, written out there so a build drops the mock code. `vite.config.ts` reads `API_PROXY_TARGET` for itself.
 
 ```typescript
 import { AppConfig, type Env } from "@/config";
 ```
 
-| Constant            | Env var        | Usage                          |
-| ------------------- | -------------- | ------------------------------ |
-| `AppConfig.API_URL` | `VITE_API_URL` | API base URL (default: `/api`) |
+| Constant                 | Env var             | Usage                                                                 |
+| ------------------------ | ------------------- | --------------------------------------------------------------------- |
+| `AppConfig.API_URL`      | `VITE_API_URL`      | API base URL (default: `/api`)                                        |
+| `AppConfig.ENABLE_MOCKS` | `VITE_ENABLE_MOCKS` | `on` answers the API with MSW in `pnpm dev`; `off` or unset           |
+| —                        | `API_PROXY_TARGET`  | Where the dev server sends `/api/` (default: `http://localhost:3001`) |
 
 Never put secrets in `VITE_*` variables: they are inlined into the browser bundle.
 
