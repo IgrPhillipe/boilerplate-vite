@@ -23,7 +23,7 @@ The list is `SENSITIVE_MODULES` in `vitest.config.ts`. Each path keeps 90% line 
 | `src/features/shared/utils/storage/storedValue.ts`                                         | Persistence: what the browser keeps                            |
 | `src/features/shared/utils/parser/*.ts`                                                    | Money: cents and amounts from text                             |
 | `src/features/shared/utils/formatters/{centsToNumber,toBRL}.ts`                            | Money: cents shown as BRL                                      |
-| `src/features/shared/utils/formatters/{toDate,toDateTime,toTime}.ts`                       | Dates and time zones: a UTC time shown locally                 |
+| `src/features/shared/utils/formatters/{formatInTimeZone,toDate,toDateTime,toTime}.ts`      | Dates and time zones: a UTC time shown in the display zone     |
 | `src/features/shared/utils/regex/{brlRegexp,cnjRegexp,cpfRegexp,cnpjRegexp,dateRegexp}.ts` | Input validation: amounts, process and document numbers, dates |
 | `src/features/shared/schemas/primitives.ts`                                                | Input validation: the form schemas                             |
 
