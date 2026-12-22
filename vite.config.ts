@@ -5,7 +5,7 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /** Vite copies `public/` into a build as is; the mock worker stays out of it. */
 const excludeMockWorker = (): Plugin => {
@@ -22,7 +22,10 @@ const excludeMockWorker = (): Plugin => {
 };
 
 // https://vite.dev/config/
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+	// Read by this file only: without the VITE_ prefix it can't reach the bundle.
+	const { API_PROXY_TARGET } = loadEnv(mode, import.meta.dirname, "API_");
+
 	return {
 		plugins: [
 			tanstackRouter({ target: "react", autoCodeSplitting: true }),
@@ -34,6 +37,17 @@ export default defineConfig(() => {
 		resolve: {
 			alias: {
 				"@": resolve(import.meta.dirname, "src"),
+			},
+		},
+		server: {
+			// With mocks off, `/api` reaches a local API from the app's own origin.
+			// `pnpm preview` proxies the same way.
+			proxy: {
+				"^/api/": {
+					target: API_PROXY_TARGET || "http://localhost:3001",
+					changeOrigin: true,
+					rewrite: (path) => path.replace(/^\/api/, ""),
+				},
 			},
 		},
 	};
