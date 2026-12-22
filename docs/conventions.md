@@ -205,7 +205,7 @@ src/services/<name>/hooks/
 
 `http` instance exported from `@/lib/http` (ky). Never import ky directly outside `lib/`.
 
-- **One retry layer:** ky's own rules with `retry: 2`: up to two more tries of a call that is safe to send again (GET, PUT, DELETE, not POST or PATCH) after a network error or a retriable status. React Query retries neither queries nor mutations: don't set `retry` on a hook or on a call.
+- **One retry layer:** ky's own rules with `retry: 2`: a GET, HEAD, OPTIONS, PUT or DELETE (never POST or PATCH) is tried up to two more times after a network failure or a 408, 429, 500, 502, 503 or 504 (413 only with `Retry-After`), and `totalTimeout` ends the whole call, retries and waits included, within 30 seconds. React Query retries neither queries nor mutations: don't set `retry` on a hook or on a call.
 - **Every answer with a body is parsed:** a request function returns `parseResponse(http.get(path), { endpoint, schema })` from `@/lib/apiResponse`, never `.json<Type>()`. An answer outside the schema, or one that isn't JSON, rejects with `ApiResponseError`: it carries `endpoint` and nothing of the answer. A screen tells it apart from ky's `HTTPError` with `instanceof`.
 
 ---
