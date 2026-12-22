@@ -255,7 +255,7 @@ describe("an answer outside the schema", () => {
 		);
 
 		await queryClient
-			.fetchQuery({ queryKey: ["users"], queryFn: () => getUsers() })
+			.query({ queryKey: ["users"], queryFn: () => getUsers() })
 			.catch(() => undefined);
 
 		expect(calls).toBe(1);
