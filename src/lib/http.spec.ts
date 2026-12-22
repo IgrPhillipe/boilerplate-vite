@@ -81,7 +81,7 @@ describe("http", () => {
 	});
 
 	test.each(["post", "put", "delete"] as const)(
-		"a %s is sent once when the API answers any retriable status",
+		"a %s is sent once when the API answers 503",
 		async (method) => {
 			const calls = failure(503, { "Retry-After": "1" });
 

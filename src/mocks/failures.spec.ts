@@ -88,6 +88,7 @@ describe("failureUrl under an absolute API URL", () => {
 		{ url: "https://api.example.test:8443/v1/users", matches: true },
 		{ url: "https://api.example.test:8443/api/users", matches: false },
 		{ url: "https://other.example.test/v1/users", matches: false },
+		{ url: "https://apiXexample.test:8443/v1/users", matches: false },
 	])("says $matches for $url", ({ url, matches }) => {
 		const pattern = failureUrl(failure(), {
 			apiUrl: "https://api.example.test:8443/v1/",

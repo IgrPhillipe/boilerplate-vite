@@ -41,6 +41,7 @@ describe("AppConfig.ENABLE_MOCKS", () => {
 		{ value: "", enabled: false },
 		{ value: "off", enabled: false },
 		{ value: "on", enabled: true },
+		{ value: " on ", enabled: true },
 	])(
 		'mocking is $enabled when VITE_ENABLE_MOCKS is "$value"',
 		async ({ value, enabled }) => {
