@@ -45,7 +45,11 @@ App: `http://localhost:5173`. Variables: [.env.example](.env.example).
 
 ## Docs
 
-[Architecture](docs/architecture.md) · [Conventions](docs/conventions.md) · [Testing](docs/testing.md) · [Deploy](docs/deploy.md) · [Shared standard](standards/README.md)
+- [Architecture](docs/architecture.md)
+- [Conventions](docs/conventions.md)
+- [Testing](docs/testing.md)
+- [Deploy](docs/deploy.md)
+- [Shared standard](standards/README.md)
 
 ## License
 
