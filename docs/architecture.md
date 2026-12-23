@@ -42,7 +42,7 @@ Imports go through the `@/*` alias — see `docs/standards.md`, "Imports".
 - `routeTree.gen.ts` is auto-generated — never edit manually
 - `__root.tsx` renders `<Outlet />` only; global providers live in `main.tsx`
 - The router context holds the `queryClient`, so a loader calls `context.queryClient.query(...)`: it answers from the cache while the data is fresh and calls the API once it is stale. `staleTime: "static"` returns cached data of any age. `invalidateQueries` alone doesn't refresh a route read with `useLoaderData()`: that takes a navigation or `router.invalidate()`
-- `src/routerOptions.ts` holds every option but the routes. A hovered or focused link preloads its route (`defaultPreload: "intent"`), and the router keeps no preload result of its own (`defaultPreloadStaleTime: 0`), so React Query decides what is fresh
+- `src/main.tsx` creates the router with its options. A hovered or focused link preloads its route (`defaultPreload: "intent"`), and the router keeps no preload result of its own (`defaultPreloadStaleTime: 0`), so React Query decides what is fresh
 - File names: kebab-case, with TanStack's tokens (`about-us.tsx`, `posts.$postId.tsx`); see `docs/conventions.md`, "Files and folders"
 
 ```
@@ -123,16 +123,13 @@ services/<entity>/
 
 ```
 mocks/
-├── apiUrl.ts           # a handler's URL under API_URL, and what counts as an API request
-├── browser.ts          # setupWorker with the failure handlers first, then the normal ones
-├── failureHandlers.ts  # a handler per failure a journey forces
-├── refuseUnhandledApiCall.ts  # a call to the API with no handler is answered 501
-├── failures.ts         # shape and storage key of those failures (app.failWith)
+├── apiUrl.ts           # a handler's URL under API_URL
+├── browser.ts          # setupWorker with the handlers
 └── handlers/
     └── index.ts        # every services/<entity>/mocks/handlers.ts in one list
 ```
 
-Mocks are off unless `VITE_ENABLE_MOCKS=on`. With it, `pnpm dev` starts the worker and renders only after it is ready (`lib/startApp.ts`), so no call leaves before its mock; a worker that fails to start leaves a message on the page instead of the app. A call under `API_URL` with no handler is logged as an error and answered 501, so it never reaches a real API (`mocks/refuseUnhandledApiCall.ts`). With the API at the root of the app's own origin nothing tells its calls apart from the app's files, so they do go through. Handlers write their URL with `apiUrl(path)`, so they still match when `VITE_API_URL` is another path or an absolute URL.
+Mocks are off unless `VITE_ENABLE_MOCKS=on`. With it, `pnpm dev` starts the worker and renders only after it is ready (`lib/startApp.ts`), so no call leaves before its mock; a worker that fails to start leaves a message on the page instead of the app. A call with no handler is only warned about in the console and goes on to the API (`mocks/browser.ts`). Handlers write their URL with `apiUrl(path)`, so they still match when `VITE_API_URL` is another path or an absolute URL.
 
 A production build never mocks: the import of the worker sits behind `import.meta.env.DEV`, which drops it from the bundle, and `vite.config.ts` removes `public/mockServiceWorker.js` (the worker script MSW generates, `msw.workerDirectory` in `package.json`) from `dist/`.
 
@@ -204,7 +201,6 @@ src/
 ├── **/<file>.spec.ts   # rule tests (Vitest), next to the source they test
 └── tests/
     ├── e2e/            # journeys (Playwright): app.ts fixture + <area>.e2e.ts, flat
-    ├── harness/        # a page for journeys the app has no screen for; never built
     └── fixtures/       # shared fixtures and builders (clock, data)
 ```
 

@@ -18,13 +18,12 @@ src/
 │   ├── shared/             # cross-feature code (components, hooks, schemas, store, types, utils)
 │   └── <feature>/          # mandatory scaffold (see Feature Scaffold below)
 ├── lib/                    # http.ts, apiResponse.ts, queryClient.ts, startApp.ts, utils.ts, dayjs.ts
-├── mocks/                  # MSW worker (browser.ts), handler list, mock URLs, failures for journeys
+├── mocks/                  # MSW worker (browser.ts), handler list, mock URLs
 ├── providers/              # global React providers composed into <Providers>
 ├── routes/                 # TanStack Router file-based routing (kebab-case)
-├── routerOptions.ts        # router options shared with the test harness
 ├── services/               # API requests + hooks, organized per entity
 ├── styles/                 # index.css + CSS variables
-└── tests/                  # e2e/ (journeys), harness/ and fixtures/ — see docs/testing.md
+└── tests/                  # e2e/ (journeys) and fixtures/ — see docs/testing.md
 ```
 
 Project docs live in `docs/` at the repository root.
@@ -59,7 +58,7 @@ The names in every stack are in `docs/standards.md`, "Naming". Here a file is na
 | `src/services/<entity>/`                                                                              | role files, hooks named after their export, `schemas/<entity>.schema.ts`                                                                                                              | `requests.ts`, `useGetUsers/useGetUsers.ts`, `user.schema.ts`                  | camelCase or PascalCase |
 | `src/services/<entity>/query-keys.ts`                                                                 | a role name in kebab-case                                                                                                                                                             | `query-keys.ts`                                                                | kebab-case              |
 | `src/lib/`, `src/config/`, `src/mocks/`, files in `src/`                                              | named after the export, or a role name                                                                                                                                                | `queryClient.ts`, `http.ts`, `browser.ts`, `main.tsx`                          | camelCase or PascalCase |
-| `src/tests/`                                                                                          | role names and fixtures; journeys `e2e/<area>.e2e.ts`; specs `<file>.spec.ts` next to the source                                                                                      | `fixtures/realDelay.ts`, `e2e/routes.e2e.ts`, `requests.spec.ts`               | camelCase or PascalCase |
+| `src/tests/`                                                                                          | role names and fixtures; journeys `e2e/<area>.e2e.ts`; specs `<file>.spec.ts` next to the source                                                                                      | `fixtures/clock.ts`, `e2e/app.e2e.ts`, `requests.spec.ts`                      | camelCase or PascalCase |
 | `src/tests/**/global-setup.ts`, `src/tests/setup-*.ts`, `src/tests/e2e/*.e2e.ts`, `src/vite-env.d.ts` | the test runners' setup files, the journeys, and Vite's type file                                                                                                                     | `setup-clock.ts`, `sign-in.e2e.ts`, `vite-env.d.ts`                            | kebab-case              |
 | `src/features/shared/hooks/use-*.ts`                                                                  | hooks `shadcn add` writes there (`components.json`)                                                                                                                                   | `use-mobile.ts`                                                                | kebab-case              |
 | `src/routeTree.gen.ts`                                                                                | written by the router plugin                                                                                                                                                          | `routeTree.gen.ts`                                                             | none (Biome skips it)   |
@@ -206,7 +205,7 @@ src/services/<name>/hooks/
 
 `http` instance exported from `@/lib/http` (ky). Never import ky directly outside `lib/`.
 
-- **One retry layer:** ky sends a GET twice more on a network error and on 408, 429, 500, 502, 503 and 504, after `Retry-After` (at most 5 s) or its own backoff. Nothing else is retried, and React Query retries neither queries nor mutations: don't set `retry` on a hook or on a call.
+- **One retry layer:** ky's own rules with `retry: 2`: a GET, HEAD, OPTIONS, PUT or DELETE (never POST or PATCH) is tried up to two more times after a network failure or a 408, 429, 500, 502, 503 or 504 (413 only with `Retry-After`), and `totalTimeout` ends the whole call, retries and waits included, within 30 seconds. React Query retries neither queries nor mutations: don't set `retry` on a hook or on a call.
 - **Every answer with a body is parsed:** a request function returns `parseResponse(http.get(path), { endpoint, schema })` from `@/lib/apiResponse`, never `.json<Type>()`. An answer outside the schema, or one that isn't JSON, rejects with `ApiResponseError`: it carries `endpoint` and nothing of the answer. A screen tells it apart from ky's `HTTPError` with `instanceof`.
 
 ---
